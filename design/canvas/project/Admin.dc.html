@@ -23,13 +23,12 @@ a{color:#4338CA}a:hover{color:#312E81}
 <a href="#" style="padding: 12px; border-radius: 10px; background: #4338CA; color: #FFFFFF; font-weight: 700; text-decoration: none">محصولات (کتاب‌ها)</a>
 <a href="#" style="padding: 12px; border-radius: 10px; color: #D4D4D8; text-decoration: none">دسته‌بندی‌ها</a>
 <a href="#" style="padding: 12px; border-radius: 10px; color: #D4D4D8; text-decoration: none">نویسندگان، گویندگان، ناشران</a>
-<a href="#" style="padding: 12px; border-radius: 10px; color: #D4D4D8; text-decoration: none">سفارش‌ها و ارسال</a>
+<a href="#" style="padding: 12px; border-radius: 10px; color: #D4D4D8; text-decoration: none">سفارش‌ها و پرداخت‌ها</a>
+<a href="#" style="padding: 12px; border-radius: 10px; color: #D4D4D8; text-decoration: none">طرح‌های اشتراک</a>
 <a href="#" style="padding: 12px; border-radius: 10px; color: #D4D4D8; text-decoration: none">کاربران</a>
 <a href="#" style="padding: 12px; border-radius: 10px; color: #D4D4D8; text-decoration: none">تخفیف‌ها و کدها</a>
 <a href="#" style="padding: 12px; border-radius: 10px; color: #D4D4D8; text-decoration: none">مدیریت صفحه‌ی اصلی و بنرها</a>
-<a href="#" style="padding: 12px; border-radius: 10px; color: #D4D4D8; text-decoration: none">نظرات</a>
-<a href="#" style="padding: 12px; border-radius: 10px; color: #D4D4D8; text-decoration: none">روش‌های ارسال و هزینه‌ها</a>
-<a href="#" style="padding: 12px; border-radius: 10px; color: #D4D4D8; text-decoration: none">تنظیمات و نقش‌ها</a>
+<a href="#" style="padding: 12px; border-radius: 10px; color: #D4D4D8; text-decoration: none">نظرات</a><a href="#" style="padding: 12px; border-radius: 10px; color: #D4D4D8; text-decoration: none">تنظیمات و نقش‌ها</a>
 </nav>
 
 <main style="flex: 999 1 640px; min-width: 0; padding: 28px 24px 80px; display: flex; flex-direction: column; gap: 22px">
@@ -37,7 +36,7 @@ a{color:#4338CA}a:hover{color:#312E81}
 
 <div style="display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 14px">
 <div style="background: #FFFFFF; border-radius: 16px; padding: 18px; display: flex; flex-direction: column; gap: 6px"><span style="font-size: 13px; color: #52525B">فروش امروز</span><strong style="font-size: 22px">[ مبلغ ]</strong></div>
-<div style="background: #FFFFFF; border-radius: 16px; padding: 18px; display: flex; flex-direction: column; gap: 6px"><span style="font-size: 13px; color: #52525B">سفارش‌های در انتظار ارسال</span><strong style="font-size: 22px">[ تعداد ]</strong></div>
+<div style="background: #FFFFFF; border-radius: 16px; padding: 18px; display: flex; flex-direction: column; gap: 6px"><span style="font-size: 13px; color: #52525B">مشترکان فعال</span><strong style="font-size: 22px">[ تعداد ]</strong></div>
 <div style="background: #FFFFFF; border-radius: 16px; padding: 18px; display: flex; flex-direction: column; gap: 6px"><span style="font-size: 13px; color: #52525B">کتاب‌های فعال</span><strong style="font-size: 22px">[ تعداد ]</strong></div>
 <div style="background: #FFFFFF; border-radius: 16px; padding: 18px; display: flex; flex-direction: column; gap: 6px"><span style="font-size: 13px; color: #52525B">نظرات در انتظار تأیید</span><strong style="font-size: 22px">[ تعداد ]</strong></div>
 </div>
@@ -49,7 +48,7 @@ a{color:#4338CA}a:hover{color:#312E81}
 </div>
 <div style="overflow-x: auto">
 <table style="width: 100%; min-width: 720px; border-collapse: collapse; font-size: 14px; text-align: right">
-<thead><tr style="color: #52525B; border-bottom: 1px solid #E4E4E7"><th style="padding: 10px; font-weight: 500">کتاب</th><th style="padding: 10px; font-weight: 500">دسته</th><th style="padding: 10px; font-weight: 500">قیمت (تومان)</th><th style="padding: 10px; font-weight: 500">تخفیف</th><th style="padding: 10px; font-weight: 500">موجودی چاپی</th><th style="padding: 10px; font-weight: 500">وضعیت</th><th style="padding: 10px; font-weight: 500">عملیات</th></tr></thead>
+<thead><tr style="color: #52525B; border-bottom: 1px solid #E4E4E7"><th style="padding: 10px; font-weight: 500">کتاب</th><th style="padding: 10px; font-weight: 500">دسته</th><th style="padding: 10px; font-weight: 500">قیمت (تومان)</th><th style="padding: 10px; font-weight: 500">تخفیف</th><th style="padding: 10px; font-weight: 500">در اشتراک</th><th style="padding: 10px; font-weight: 500">وضعیت</th><th style="padding: 10px; font-weight: 500">عملیات</th></tr></thead>
 <tbody>
 <sc-for list="{{rows}}" as="r" hint-placeholder-count="4">
 <tr style="border-bottom: 1px solid #F4F4F5">
@@ -80,8 +79,8 @@ a{color:#4338CA}a:hover{color:#312E81}
 <label style="display: flex; flex-direction: column; gap: 6px; font-size: 14px; font-weight: 500">دسته‌بندی<select style="height: 44px; padding: 0 12px; border-radius: 12px; border: 1.5px solid #D4D4D8; font-family: inherit; font-size: 14px; background: #FFFFFF"><option>رمان و داستان</option><option>روانشناسی</option></select></label>
 <label style="display: flex; flex-direction: column; gap: 6px; font-size: 14px; font-weight: 500">قیمت نسخه‌ی صوتی (تومان)<input style="height: 44px; padding: 0 12px; border-radius: 12px; border: 1.5px solid #D4D4D8; font-family: inherit; font-size: 14px"></label>
 <label style="display: flex; flex-direction: column; gap: 6px; font-size: 14px; font-weight: 500">درصد تخفیف<input style="height: 44px; padding: 0 12px; border-radius: 12px; border: 1.5px solid #D4D4D8; font-family: inherit; font-size: 14px"></label>
-<label style="display: flex; flex-direction: column; gap: 6px; font-size: 14px; font-weight: 500">قیمت نسخه‌ی چاپی (اختیاری)<input style="height: 44px; padding: 0 12px; border-radius: 12px; border: 1.5px solid #D4D4D8; font-family: inherit; font-size: 14px"></label>
-<label style="display: flex; flex-direction: column; gap: 6px; font-size: 14px; font-weight: 500">موجودی انبار چاپی<input style="height: 44px; padding: 0 12px; border-radius: 12px; border: 1.5px solid #D4D4D8; font-family: inherit; font-size: 14px"></label>
+<label style="display: flex; align-items: center; gap: 10px; font-size: 14px; font-weight: 500; min-height: 44px"><input type="checkbox" checked style="width: 20px; height: 20px; accent-color: #4338CA">قابل شنیدن با اشتراک</label>
+<label style="display: flex; align-items: center; gap: 10px; font-size: 14px; font-weight: 500; min-height: 44px"><input type="checkbox" checked style="width: 20px; height: 20px; accent-color: #4338CA">اجازه‌ی دانلود آفلاین</label>
 <label style="grid-column: 1 / -1; display: flex; flex-direction: column; gap: 6px; font-size: 14px; font-weight: 500">معرفی کتاب<textarea rows="4" style="padding: 10px 12px; border-radius: 12px; border: 1.5px solid #D4D4D8; font-family: inherit; font-size: 14px; resize: vertical"></textarea></label>
 <div style="grid-column: 1 / -1; display: flex; flex-wrap: wrap; gap: 10px; justify-content: flex-end"><button style="height: 46px; padding: 0 20px; border-radius: 12px; border: 0; background: #F4F4F5; font-family: inherit; font-weight: 500">ذخیره‌ی پیش‌نویس</button><button style="height: 46px; padding: 0 24px; border-radius: 12px; border: 0; background: #4338CA; color: #FFFFFF; font-family: inherit; font-weight: 700">انتشار در سایت</button></div>
 </div>
@@ -105,10 +104,10 @@ const pub = { status: 'منتشرشده', sbg: '#DCFCE7', sfg: '#166534' };
 const draft = { status: 'پیش‌نویس', sbg: '#F4F4F5', sfg: '#3F3F46' };
 return {
 rows: [
-{ title: 'عنوان کتاب', cat: 'رمان', price: '۱۵۰٬۰۰۰', off: '۲۰٪', stock: '۴۲', color: '#1E3A5F', ...pub },
-{ title: 'عنوان دوم', cat: 'روانشناسی', price: '۹۵٬۰۰۰', off: '—', stock: '—', color: '#7C2D12', ...pub },
-{ title: 'عنوان سوم', cat: 'تاریخ', price: '۱۶۰٬۰۰۰', off: '۱۵٪', stock: '۸', color: '#14532D', ...pub },
-{ title: 'عنوان چهارم', cat: 'کودک', price: '۷۰٬۰۰۰', off: '—', stock: '—', color: '#581C87', ...draft }
+{ title: 'عنوان کتاب', cat: 'رمان', price: '۱۵۰٬۰۰۰', off: '۲۰٪', stock: 'بله', color: '#1E3A5F', ...pub },
+{ title: 'عنوان دوم', cat: 'روانشناسی', price: '۹۵٬۰۰۰', off: '—', stock: 'خیر', color: '#7C2D12', ...pub },
+{ title: 'عنوان سوم', cat: 'تاریخ', price: '۱۶۰٬۰۰۰', off: '۱۵٪', stock: 'بله', color: '#14532D', ...pub },
+{ title: 'عنوان چهارم', cat: 'کودک', price: '۷۰٬۰۰۰', off: '—', stock: 'بله', color: '#581C87', ...draft }
 ],
 blocks: [
 { name: 'بنر اصلی (اسلایدر)', kind: 'بنر' },

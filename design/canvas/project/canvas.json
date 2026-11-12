@@ -8,7 +8,7 @@
     "Main.dc.html": {"x": 0, "y": 0, "w": 1440, "h": 2100, "title": "۱. سیستم طراحی", "expand": "fill"},
     "Home.dc.html": {"x": 1520, "y": 0, "w": 1440, "h": 2300, "title": "۲. صفحه اصلی", "expand": "fill"},
     "Book.dc.html": {"x": 3040, "y": 0, "w": 1440, "h": 2000, "title": "۳. صفحه کتاب صوتی", "expand": "fill"},
-    "Checkout.dc.html": {"x": 0, "y": 2720, "w": 1440, "h": 1500, "title": "۴. سبد خرید و تسویه", "expand": "fill", "is_interactive": true},
+    "Checkout.dc.html": {"x": 0, "y": 2720, "w": 1440, "h": 1000, "title": "۴. سبد خرید و پرداخت", "expand": "fill", "is_interactive": true},
     "Library.dc.html": {"x": 1520, "y": 2720, "w": 1440, "h": 1300, "title": "۵. کتابخانه من و پخش‌کننده", "expand": "fill"},
     "Admin.dc.html": {"x": 3040, "y": 2720, "w": 1440, "h": 1700, "title": "۶. پنل ادمین", "expand": "fill"},
     "Subscription.dc.html": {"x": 0, "y": 4840, "w": 1440, "h": 1250, "title": "۷. اشتراک ماهانه", "expand": "fill"},
