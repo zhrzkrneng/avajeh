@@ -1,0 +1,27 @@
+import { Global, Inject, Module, OnApplicationShutdown } from '@nestjs/common';
+import { Pool } from 'pg';
+import { ENV, Env, loadEnv } from './config/env';
+import { DB, PG_POOL, createDb, createPool } from './db/database';
+import { AuthModule } from './auth/auth.module';
+import { HealthController } from './health/health.controller';
+import { PlansController } from './plans/plans.controller';
+
+@Global()
+@Module({
+  providers: [
+    { provide: ENV, useFactory: () => loadEnv() },
+    { provide: PG_POOL, inject: [ENV], useFactory: (env: Env) => createPool(env.DATABASE_URL) },
+    { provide: DB, inject: [PG_POOL], useFactory: (pool: Pool) => createDb(pool) },
+  ],
+  exports: [ENV, PG_POOL, DB],
+})
+class CoreModule implements OnApplicationShutdown {
+  constructor(@Inject(PG_POOL) private readonly pool: Pool) {}
+  async onApplicationShutdown() { await this.pool.end(); }
+}
+
+@Module({
+  imports: [CoreModule, AuthModule],
+  controllers: [HealthController, PlansController],
+})
+export class AppModule {}

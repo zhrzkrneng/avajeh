@@ -1,0 +1,28 @@
+import { z } from 'zod';
+
+/** همه‌ی تنظیمات از متغیرهای محیطی خوانده و هنگام راه‌اندازی اعتبارسنجی می‌شوند. */
+const schema = z.object({
+  NODE_ENV: z.enum(['development', 'test', 'production']).default('development'),
+  DATABASE_URL: z.string().url(),
+  API_PORT: z.coerce.number().int().positive().default(4000),
+  JWT_SECRET: z.string().min(16, 'JWT_SECRET باید دست‌کم ۱۶ نویسه باشد'),
+  OTP_SECRET: z.string().min(16, 'OTP_SECRET باید دست‌کم ۱۶ نویسه باشد'),
+  SMS_PROVIDER: z.enum(['console']).default('console'),
+  WEB_ORIGIN: z.string().default('http://localhost:3000'),
+});
+
+export type Env = z.infer<typeof schema>;
+
+export function loadEnv(source: NodeJS.ProcessEnv = process.env): Env {
+  const parsed = schema.safeParse(source);
+  if (!parsed.success) {
+    const issues = parsed.error.issues.map((i) => `${i.path.join('.')}: ${i.message}`).join('\n');
+    throw new Error(`تنظیمات محیطی نامعتبر است:\n${issues}`);
+  }
+  if (parsed.data.NODE_ENV === 'production' && parsed.data.SMS_PROVIDER === 'console') {
+    throw new Error('در محیط production ارسال پیامک نمی‌تواند console باشد');
+  }
+  return parsed.data;
+}
+
+export const ENV = Symbol('ENV');
