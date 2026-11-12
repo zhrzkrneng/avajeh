@@ -13,6 +13,21 @@ import { encryptKey } from './key-crypto';
 
 export const KEY_URI_PLACEHOLDER = 'avajeh-key';
 
+export interface Rendition { height: number; bitrate: string; maxrate: string; bufsize: string }
+const LADDER: Rendition[] = [
+  { height: 360, bitrate: '700k', maxrate: '750k', bufsize: '1400k' },
+  { height: 480, bitrate: '1200k', maxrate: '1300k', bufsize: '2400k' },
+  { height: 720, bitrate: '2500k', maxrate: '2700k', bufsize: '5000k' },
+];
+/** کیفیت‌های قابل ساخت: هیچ کیفیتی بزرگ‌تر از منبع ساخته نمی‌شود؛ منبع کوچک‌تر از ۳۶۰p با ارتفاع خودش. */
+export function videoLadder(sourceHeight: number | null): Rendition[] {
+  const h = sourceHeight ?? 720;
+  const fit = LADDER.filter((r) => r.height <= h);
+  if (fit.length) return fit;
+  const even = Math.max(2, h - (h % 2));
+  return [{ ...LADDER[0], height: even }];
+}
+
 function run(args: string[], timeoutMs: number): Promise<void> {
   return new Promise((resolve, reject) => {
     execFile('ffmpeg', ['-hide_banner', '-loglevel', 'error', '-y', ...args], { timeout: timeoutMs, maxBuffer: 8 * 1024 * 1024 }, (err, _o, stderr) => {
@@ -96,22 +111,34 @@ export class MediaProcessorService implements OnApplicationBootstrap {
       const infoFile = `${keyFile}info`;
       await fs.writeFile(keyFile, key, { mode: 0o600 });
       await fs.writeFile(infoFile, `${KEY_URI_PLACEHOLDER}\n${keyFile}\n${randomBytes(16).toString('hex')}\n`, { mode: 0o600 });
-      const codec = isVideo
-        ? ['-c:v', 'libx264', '-preset', 'veryfast', '-crf', '23', '-vf', "scale=-2:'min(720,ih)'", '-c:a', 'aac', '-b:a', '128k', '-hls_time', '6']
-        : ['-vn', '-c:a', 'aac', '-b:a', '96k', '-hls_time', '10'];
+      const probeSrc = await probeMedia(src);
       try {
-        await run(['-i', src, ...codec, '-f', 'hls', '-hls_playlist_type', 'vod', '-hls_key_info_file', infoFile, '-hls_segment_filename', path.join(dir, 'seg_%05d.ts'), path.join(dir, 'index.m3u8')], 6 * 3600_000);
+        if (isVideo) {
+          // چند کیفیت (ABR): فقط کیفیت‌هایی که از منبع بزرگ‌تر نیستند؛ همه با همان کلید رمز می‌شوند
+          const ladder = videoLadder(probeSrc.height);
+          await Promise.all(ladder.map((_, i) => fs.mkdir(path.join(dir, `v${i}`), { recursive: true })));
+          const split = `[0:v]split=${ladder.length}${ladder.map((_, i) => `[s${i}]`).join('')};` + ladder.map((r, i) => `[s${i}]scale=-2:${r.height}[o${i}]`).join(';');
+          const maps = ladder.flatMap((_, i) => ['-map', `[o${i}]`, '-map', 'a:0?']);
+          const rates = ladder.flatMap((r, i) => [`-b:v:${i}`, r.bitrate, `-maxrate:v:${i}`, r.maxrate, `-bufsize:v:${i}`, r.bufsize]);
+          await run(['-i', src, '-filter_complex', split, ...maps, '-c:v', 'libx264', '-preset', 'veryfast', '-g', '48', '-sc_threshold', '0', ...rates, '-c:a', 'aac', '-b:a', '128k', '-ac', '2',
+            '-f', 'hls', '-hls_time', '6', '-hls_playlist_type', 'vod', '-hls_key_info_file', infoFile,
+            '-hls_segment_filename', path.join(dir, 'v%v', 'seg_%05d.ts'), '-master_pl_name', 'master.m3u8',
+            '-var_stream_map', ladder.map((_, i) => (probeSrc.hasAudio ? `v:${i},a:${i}` : `v:${i}`)).join(' '), path.join(dir, 'v%v', 'index.m3u8')], 6 * 3600_000);
+        } else {
+          await run(['-i', src, '-vn', '-c:a', 'aac', '-b:a', '96k', '-hls_time', '10', '-f', 'hls', '-hls_playlist_type', 'vod', '-hls_key_info_file', infoFile, '-hls_segment_filename', path.join(dir, 'seg_%05d.ts'), path.join(dir, 'index.m3u8')], 6 * 3600_000);
+        }
       } finally {
         await Promise.all([fs.rm(keyFile, { force: true }), fs.rm(infoFile, { force: true })]); // کلید خام روی دیسک نمی‌ماند
       }
       await run(previewArgs, 10 * 60_000);
-      const probe = await probeMedia(src);
+      const probe = probeSrc;
       // اگر در این فاصله فایل جایگزین یا حذف شده باشد، خروجی کهنه را دور می‌ریزیم
       const [still] = await this.db.select({ sourcePath: mediaFiles.sourcePath, hlsPath: mediaFiles.hlsPath, previewPath: mediaFiles.previewPath }).from(mediaFiles).where(eq(mediaFiles.id, mediaId)).limit(1);
       if (!still || still.sourcePath !== m.sourcePath) { await this.storage.removeHls(dirName); await this.storage.removePreview(previewName); return; }
       await this.db.update(mediaFiles).set({
         status: 'ready', hlsPath: dirName, previewPath: previewName, keyId: randomUUID(), keyEnc: encryptKey(this.env.MEDIA_KEY_SECRET, key),
         durationSeconds: probe.durationSeconds ?? m.durationSeconds, error: null, updatedAt: new Date(),
+        ...(isVideo ? { quality: videoLadder(probe.height).map((r) => `${r.height}p`).join('، ') } : {}),
       }).where(eq(mediaFiles.id, mediaId));
       await Promise.all([this.storage.removeHls(still.hlsPath), this.storage.removePreview(still.previewPath)]);
       this.logger.log(`پردازش ${m.type} ${mediaId} انجام شد`);

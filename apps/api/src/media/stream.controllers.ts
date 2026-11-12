@@ -1,6 +1,7 @@
 import { BadRequestException, Body, ConflictException, Controller, Delete, ForbiddenException, Get, HttpCode, Inject, NotFoundException, Param, ParseUUIDPipe, Post, Put, Query, Res, UseGuards } from '@nestjs/common';
 import { Response } from 'express';
 import { promises as fs } from 'node:fs';
+import path from 'node:path';
 import { z } from 'zod';
 import { toPersianDigits } from '@avajeh/shared';
 import { and, asc, eq } from 'drizzle-orm';
@@ -66,22 +67,60 @@ export class StreamController {
       .onConflictDoUpdate({ target: [listeningProgress.userId, listeningProgress.mediaId], set: { positionSeconds: Math.floor(b.position), updatedAt: new Date() } });
   }
 
-  /** فهرست پخش با آدرس‌های امضاشده؛ آدرس کلید به نقطه‌ی پایانی کلید (با بررسی دوباره‌ی دسترسی) اشاره می‌کند. */
-  @Get('stream/:mediaId/index.m3u8')
-  async playlist(@Param('mediaId', uuid) mediaId: string, @Query('t') t: string, @Res() res: Response) {
+  private claims(mediaId: string, t: string) {
     const c = verifyStream(this.secret, t);
     if (!c || c.m !== mediaId) throw new ForbiddenException({ message: 'لینک پخش نامعتبر یا منقضی است' });
-    const [m] = await this.db.select({ hlsPath: mediaFiles.hlsPath }).from(mediaFiles).where(eq(mediaFiles.id, mediaId)).limit(1);
+    return c;
+  }
+
+  private async mediaDir(mediaId: string) {
+    const [m] = await this.db.select({ hlsPath: mediaFiles.hlsPath, cdnPrefix: mediaFiles.cdnPrefix }).from(mediaFiles).where(eq(mediaFiles.id, mediaId)).limit(1);
     if (!m?.hlsPath) throw new NotFoundException({ message: 'فایل پیدا نشد' });
-    const raw = await fs.readFile(this.storage.hlsPath(m.hlsPath, 'index.m3u8'), 'utf8');
+    return m as { hlsPath: string; cdnPrefix: string | null };
+  }
+
+  /** بازنویسی فهرست پخش: کلید ← نقطه‌ی پایانی کلید (با بررسی دسترسی)، تکه‌ها ← API امضاشده یا CDN (تکه‌ها رمزشده‌اند). */
+  private rewrite(raw: string, mediaId: string, t: string, segBase: string) {
     const q = `?t=${encodeURIComponent(t)}`;
     const base = `${this.env.API_PUBLIC_URL}/api/v1/stream/${mediaId}`;
-    const out = raw.split('\n').map((line) => {
+    return raw.split('\n').map((line) => {
       if (line.startsWith('#EXT-X-KEY')) return line.replace(`URI="${KEY_URI_PLACEHOLDER}"`, `URI="${base}/key${q}"`);
-      if (SEGMENT.test(line.trim())) return `${base}/${line.trim()}${q}`;
+      const l = line.trim();
+      if (SEGMENT.test(l)) return segBase.startsWith(this.env.API_PUBLIC_URL) ? `${segBase}/${l}${q}` : `${segBase}/${l}`;
+      const v = l.match(/^v(\d+)\/index\.m3u8$/);
+      if (v) return `${base}/v/${v[1]}/index.m3u8${q}`;
       return line;
     }).join('\n');
-    res.set({ 'Content-Type': 'application/vnd.apple.mpegurl', 'Cache-Control': 'private, no-store' }).send(out);
+  }
+
+  private segBase(mediaId: string, m: { hlsPath: string; cdnPrefix: string | null }, variant?: string) {
+    if (m.cdnPrefix && this.env.CDN_BASE_URL) return `${this.env.CDN_BASE_URL}/${m.cdnPrefix}${variant !== undefined ? `/v${variant}` : ''}`;
+    return `${this.env.API_PUBLIC_URL}/api/v1/stream/${mediaId}${variant !== undefined ? `/v/${variant}` : ''}`;
+  }
+
+  private sendPlaylist(res: Response, body: string) {
+    res.set({ 'Content-Type': 'application/vnd.apple.mpegurl', 'Cache-Control': 'private, no-store' }).send(body);
+  }
+
+  /** فهرست اصلی: برای ویدیو فهرست کیفیت‌ها (master)، برای صوت فهرست تکه‌ها. */
+  @Get('stream/:mediaId/index.m3u8')
+  async playlist(@Param('mediaId', uuid) mediaId: string, @Query('t') t: string, @Res() res: Response) {
+    this.claims(mediaId, t);
+    const m = await this.mediaDir(mediaId);
+    const master = this.storage.hlsPath(m.hlsPath, 'master.m3u8');
+    const isMaster = await fs.access(master).then(() => true, () => false);
+    const raw = await fs.readFile(isMaster ? master : this.storage.hlsPath(m.hlsPath, 'index.m3u8'), 'utf8');
+    this.sendPlaylist(res, this.rewrite(raw, mediaId, t, this.segBase(mediaId, m)));
+  }
+
+  /** فهرست تکه‌های یک کیفیت ویدیو */
+  @Get('stream/:mediaId/v/:variant/index.m3u8')
+  async variantPlaylist(@Param('mediaId', uuid) mediaId: string, @Param('variant') variant: string, @Query('t') t: string, @Res() res: Response) {
+    this.claims(mediaId, t);
+    if (!/^\d{1,2}$/.test(variant)) throw new NotFoundException();
+    const m = await this.mediaDir(mediaId);
+    const raw = await fs.readFile(path.join(this.storage.hlsPath(m.hlsPath), `v${variant}`, 'index.m3u8'), 'utf8').catch(() => { throw new NotFoundException(); });
+    this.sendPlaylist(res, this.rewrite(raw, mediaId, t, this.segBase(mediaId, m, variant)));
   }
 
   /** کلید رمزگشایی: در هر درخواست دسترسی دوباره از پایگاه داده بررسی می‌شود (پایان اشتراک = قطع فوری). */
@@ -95,16 +134,26 @@ export class StreamController {
     res.set({ 'Content-Type': 'application/octet-stream', 'Cache-Control': 'private, no-store' }).send(decryptKey(this.env.MEDIA_KEY_SECRET, m.keyEnc));
   }
 
-  /** تکه‌های رمزگذاری‌شده (بدون کلید قابل پخش نیستند). */
+  /** تکه‌های رمزگذاری‌شده (بدون کلید قابل پخش نیستند). اگر روی CDN باشند به آن هدایت می‌شود. */
+  @Get('stream/:mediaId/v/:variant/:segment')
+  async variantSegment(@Param('mediaId', uuid) mediaId: string, @Param('variant') variant: string, @Param('segment') segment: string, @Query('t') t: string, @Res() res: Response) {
+    if (!/^\d{1,2}$/.test(variant)) throw new NotFoundException();
+    return this.sendSegment(mediaId, segment, t, res, variant);
+  }
+
   @Get('stream/:mediaId/:segment')
   async segment(@Param('mediaId', uuid) mediaId: string, @Param('segment') segment: string, @Query('t') t: string, @Res() res: Response) {
-    const c = verifyStream(this.secret, t);
-    if (!c || c.m !== mediaId) throw new ForbiddenException({ message: 'لینک پخش نامعتبر یا منقضی است' });
+    return this.sendSegment(mediaId, segment, t, res);
+  }
+
+  private async sendSegment(mediaId: string, segment: string, t: string, res: Response, variant?: string) {
+    this.claims(mediaId, t);
     if (!SEGMENT.test(segment)) throw new NotFoundException();
-    const [m] = await this.db.select({ hlsPath: mediaFiles.hlsPath }).from(mediaFiles).where(eq(mediaFiles.id, mediaId)).limit(1);
-    if (!m?.hlsPath) throw new NotFoundException();
+    const m = await this.mediaDir(mediaId);
+    if (m.cdnPrefix && this.env.CDN_BASE_URL) return res.redirect(302, `${this.segBase(mediaId, m, variant)}/${segment}`);
     res.set({ 'Content-Type': 'video/mp2t', 'Cache-Control': 'private, max-age=86400' });
-    res.sendFile(this.storage.hlsPath(m.hlsPath, segment), (err) => { if (err && !res.headersSent) res.status(404).json({ message: 'تکه پیدا نشد' }); });
+    const file = variant !== undefined ? path.join(this.storage.hlsPath(m.hlsPath), `v${variant}`, segment) : this.storage.hlsPath(m.hlsPath, segment);
+    res.sendFile(file, (err) => { if (err && !res.headersSent) res.status(404).json({ message: 'تکه پیدا نشد' }); });
   }
 
   /** پیش‌نمایش عمومی کوتاه؛ فقط برای کتاب منتشرشده. */
@@ -137,7 +186,25 @@ export class StreamController {
     const days = new Date(Date.now() + this.env.OFFLINE_LICENSE_DAYS * 86400_000);
     const licenseExpiresAt = byPurchase || !a.subscriptionExpiresAt ? days : new Date(Math.min(days.getTime(), a.subscriptionExpiresAt.getTime()));
     const token = signStream(this.secret, { u: u.id, m: m.id, p: 'dl', e: Math.floor(Date.now() / 1000) + 24 * 3600 });
-    return { mediaId: m.id, playlistUrl: this.playlistUrl(m.id, token), licenseExpiresAt, durationSeconds: m.durationSeconds };
+    const variant = m.hlsPath ? await this.downloadVariant(m.hlsPath) : null;
+    const playlistUrl = variant ? `${this.env.API_PUBLIC_URL}/api/v1/stream/${m.id}/v/${variant.index}/index.m3u8?t=${encodeURIComponent(token)}` : this.playlistUrl(m.id, token);
+    return { mediaId: m.id, playlistUrl, licenseExpiresAt, durationSeconds: m.durationSeconds, quality: variant?.quality ?? null };
+  }
+
+  /** برای دانلود ویدیو: کیفیت ۴۸۰p یا بزرگ‌ترین کیفیت کمتر از آن (صرفه‌جویی در حجم گوشی و اینترنت). */
+  private async downloadVariant(hlsPath: string): Promise<{ index: number; quality: string } | null> {
+    const master = await fs.readFile(this.storage.hlsPath(hlsPath, 'master.m3u8'), 'utf8').catch(() => null);
+    if (!master) return null;
+    const lines = master.split('\n');
+    const variants: { index: number; height: number }[] = [];
+    lines.forEach((l, i) => {
+      const h = l.match(/RESOLUTION=\d+x(\d+)/);
+      const v = lines[i + 1]?.trim().match(/^v(\d+)\/index\.m3u8$/);
+      if (h && v) variants.push({ index: Number(v[1]), height: Number(h[1]) });
+    });
+    if (!variants.length) return null;
+    const pick = [...variants].sort((a, b) => b.height - a.height).find((v) => v.height <= 480) ?? variants.sort((a, b) => a.height - b.height)[0];
+    return { index: pick.index, quality: `${pick.height}p` };
   }
 
   @Get('me/devices') @UseGuards(AuthGuard)

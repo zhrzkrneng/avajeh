@@ -24,6 +24,15 @@ const schema = z.object({
   /** سقف دستگاه‌های دانلود آفلاین برای هر کاربر و عمر مجوز آفلاین (روز) */
   MAX_DOWNLOAD_DEVICES: z.coerce.number().int().positive().default(3),
   OFFLINE_LICENSE_DAYS: z.coerce.number().int().positive().default(30),
+  /** local = همه‌چیز روی دیسک سرور | s3 = جلدها، پیش‌نمایش‌ها و تکه‌های رمزگذاری‌شده روی فضای ابری سازگار با S3 (مثلاً ابرآروان) */
+  STORAGE_DRIVER: z.enum(['local', 's3']).default('local'),
+  S3_ENDPOINT: z.string().url().optional(),
+  S3_REGION: z.string().default('default'),
+  S3_BUCKET: z.string().optional(),
+  S3_ACCESS_KEY: z.string().optional(),
+  S3_SECRET_KEY: z.string().optional(),
+  /** آدرس عمومی CDN یا باکت، مثلاً https://cdn.avajeh.ir (بدون / پایانی) */
+  CDN_BASE_URL: z.string().url().optional().transform((v) => v?.replace(/\/+$/, '')),
 });
 
 export type Env = z.infer<typeof schema>;
@@ -36,6 +45,10 @@ export function loadEnv(source: NodeJS.ProcessEnv = process.env): Env {
   }
   if (parsed.data.NODE_ENV === 'production' && parsed.data.SMS_PROVIDER === 'console') {
     throw new Error('در محیط production ارسال پیامک نمی‌تواند console باشد');
+  }
+  if (parsed.data.STORAGE_DRIVER === 's3') {
+    const missing = (['S3_ENDPOINT', 'S3_BUCKET', 'S3_ACCESS_KEY', 'S3_SECRET_KEY', 'CDN_BASE_URL'] as const).filter((k) => !parsed.data[k]);
+    if (missing.length) throw new Error(`برای STORAGE_DRIVER=s3 این تنظیمات لازم است: ${missing.join('، ')}`);
   }
   if (parsed.data.NODE_ENV === 'production' && parsed.data.PAYMENT_GATEWAY === 'dev') {
     throw new Error('در محیط production درگاه پرداخت نمی‌تواند dev باشد');

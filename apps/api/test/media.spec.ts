@@ -50,16 +50,19 @@ describe('پردازش، پخش امن، پیش‌نمایش و دانلود ر�
     expect(rows.map((r) => r.status)).toEqual(['ready', 'ready']);
     for (const r of rows) {
       expect(r.key_enc).toBeTruthy();
-      const files = await fs.readdir(path.join(STORAGE(), 'private', 'hls', r.hls_path));
+      // صوت: یک فهرست؛ ویدیو: فهرست اصلی + یک پوشه برای هر کیفیت (این نمونه ۲۴۰p است ← فقط یک کیفیت)
+      const sub = r.type === 'video' ? 'v0' : '';
+      if (r.type === 'video') expect(await fs.readdir(path.join(STORAGE(), 'private', 'hls', r.hls_path))).toEqual(['master.m3u8', 'v0']);
+      const files = await fs.readdir(path.join(STORAGE(), 'private', 'hls', r.hls_path, sub));
       expect(files).toContain('index.m3u8');
       expect(files.filter((f) => f.endsWith('.ts')).length).toBeGreaterThan(0);
       expect(files.some((f) => f.endsWith('.key'))).toBe(false);
-      const pl = await fs.readFile(path.join(STORAGE(), 'private', 'hls', r.hls_path, 'index.m3u8'), 'utf8');
+      const pl = await fs.readFile(path.join(STORAGE(), 'private', 'hls', r.hls_path, sub, 'index.m3u8'), 'utf8');
       expect(pl).toMatch(/#EXT-X-KEY:METHOD=AES-128,URI="avajeh-key",IV=0x[0-9a-f]{32}/);
     }
     expect((await fs.readdir(path.join(STORAGE(), 'private', 'tmp'))).filter((f) => f.includes('key'))).toEqual([]);
     // تکه‌ی رمزگذاری‌شده ساختار MPEG-TS ندارد (بایت همگام‌سازی 0x47 در هر ۱۸۸ بایت)
-    const dir = path.join(STORAGE(), 'private', 'hls', rows[0].hls_path);
+    const dir = path.join(STORAGE(), 'private', 'hls', rows.find((r) => r.type === 'audio')!.hls_path);
     const seg = await fs.readFile(path.join(dir, (await fs.readdir(dir)).find((f) => f.endsWith('.ts'))!));
     let sync = 0; for (let i = 0; i < seg.length; i += 188) if (seg[i] === 0x47) sync++;
     expect(sync / Math.ceil(seg.length / 188)).toBeLessThan(0.2);
@@ -165,5 +168,48 @@ describe('پردازش، پخش امن، پیش‌نمایش و دانلود ر�
     expect(after.status).toBe('ready');
     expect(after.hls_path).not.toBe(before.hls_path);
     expect((await fs.readdir(path.join(STORAGE(), 'private', 'preview'))).filter((f) => f === before.preview_path)).toEqual([]);
+  });
+
+  it('ویدیوی ۷۲۰p: سه کیفیت با یک کلید، فهرست اصلی بازنویسی‌شده و دانلود با ۴۸۰p', async () => {
+    const b = await A(http().post('/api/v1/admin/books'), admin).send({ title: 'کتاب HD', authors: ['نویسنده'], narrators: ['گوینده'], priceAudio: 100000, priceBundle: 150000 }).expect(201);
+    await A(http().post(`/api/v1/admin/books/${b.body.id}/cover`), admin).attach('file', fx('cover.png')).expect(200);
+    await A(http().post(`/api/v1/admin/books/${b.body.id}/media/audio`), admin).attach('file', fx('sample.mp3')).expect(200);
+    await A(http().post(`/api/v1/admin/books/${b.body.id}/media/video`), admin).attach('file', fx('hd.mp4')).expect(200);
+    await mediaIdle(app);
+    const adminView = (await A(http().get(`/api/v1/admin/books/${b.body.id}`), admin)).body;
+    expect(adminView.video).toMatchObject({ status: 'ready', quality: '360p، 480p، 720p' });
+    await A(http().post(`/api/v1/admin/books/${b.body.id}/publish`), admin).expect(200);
+    await pool.query("INSERT INTO entitlements (user_id, book_id, package, source) VALUES ($1, $2, 'bundle', 'purchase')", [buyerId, b.body.id]);
+
+    const p = await A(http().post(`/api/v1/me/play/${b.body.id}`), buyer).send({ type: 'video' }).expect(200);
+    const master = (await http().get(rel(p.body.playlistUrl)).expect(200)).text;
+    expect(master).toContain('#EXT-X-STREAM-INF');
+    const variants = master.split('\n').filter((l) => l.includes('/v/'));
+    expect(variants).toHaveLength(3);
+    expect(master.match(/RESOLUTION=\d+x(\d+)/g)!.map((r) => r.split('x')[1]).sort()).toEqual(['360', '480', '720']);
+    expect(variants.every((v) => v.includes('?t='))).toBe(true);
+
+    const bin = (r: request.Test) => r.buffer(true).parse((res, cb) => { const c: Buffer[] = []; res.on('data', (x: Buffer) => c.push(x)); res.on('end', () => cb(null, Buffer.concat(c))); });
+    const keys = new Set<string>();
+    for (const v of variants) {
+      const vp = (await http().get(rel(v)).expect(200)).text;
+      const keyUrl = vp.match(/URI="([^"]+)"/)![1];
+      const iv = Buffer.from(vp.match(/IV=0x([0-9a-f]{32})/)![1], 'hex');
+      const key = (await bin(http().get(rel(keyUrl))).expect(200)).body as Buffer;
+      keys.add(key.toString('hex'));
+      const seg = (await bin(http().get(rel(vp.split('\n').find((l) => l.includes('/seg_'))!))).expect(200)).body as Buffer;
+      const d = createDecipheriv('aes-128-cbc', key, iv);
+      const plain = Buffer.concat([d.update(seg), d.final()]);
+      expect(plain[0]).toBe(0x47);
+    }
+    expect(keys.size).toBe(1); // همه‌ی کیفیت‌ها یک کلید
+    await http().get(`/api/v1/stream/${p.body.mediaId}/v/9/index.m3u8?t=${new URL(p.body.playlistUrl).searchParams.get('t')}`).expect(404);
+
+    const dl = await A(http().post(`/api/v1/me/downloads/${b.body.id}`), buyer).send({ type: 'video', deviceKey: 'device-dddddddddddddddd' }).expect(200);
+    expect(dl.body.quality).toBe('480p');
+    expect(dl.body.playlistUrl).toMatch(/\/v\/1\/index\.m3u8\?t=/);
+    const dlp = (await http().get(rel(dl.body.playlistUrl)).expect(200)).text;
+    expect(dlp).toContain('#EXT-X-KEY');
+    expect(dlp).not.toContain('#EXT-X-STREAM-INF');
   });
 });

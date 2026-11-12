@@ -84,6 +84,8 @@ export const books = pgTable('books', {
   title: text('title').notNull(),
   description: text('description'),
   coverPath: text('cover_path'),
+  /** جلد روی فضای ابری/CDN است */
+  coverRemote: boolean('cover_remote').notNull().default(false),
   categoryId: uuid('category_id').references(() => categories.id, { onDelete: 'set null' }),
   publisherId: uuid('publisher_id').references(() => publishers.id, { onDelete: 'set null' }),
   status: bookStatus('status').notNull().default('draft'),
@@ -117,6 +119,8 @@ export const mediaFiles = pgTable('media_files', {
   keyId: text('key_id'),
   /** کلید AES-128 همین فایل، رمزشده با MEDIA_KEY_SECRET (AES-256-GCM) */
   keyEnc: text('key_enc'),
+  /** اگر تکه‌ها روی فضای ابری/CDN باشند، پیشوند مسیر آن‌ها (مثلاً hls/<dir>)؛ null یعنی روی دیسک سرور */
+  cdnPrefix: text('cdn_prefix'),
   /** پیام خطای پردازش برای نمایش به ادمین */
   error: text('error'),
   durationSeconds: integer('duration_seconds'),
