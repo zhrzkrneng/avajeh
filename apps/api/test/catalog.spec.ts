@@ -3,7 +3,7 @@ import path from 'node:path';
 import { promises as fs } from 'node:fs';
 import { INestApplication } from '@nestjs/common';
 import { Pool } from 'pg';
-import { createTestApp, loginAs } from './setup';
+import { createTestApp, loginAs, mediaIdle } from './setup';
 import { ConsoleSmsProvider } from '../src/auth/sms/sms.provider';
 
 const fx = (n: string) => path.join(__dirname, 'fixtures', n);
@@ -88,7 +88,8 @@ describe('کاتالوگ و پنل ادمین', () => {
     expect(img.headers['content-type']).toBe('image/png');
 
     const au = await A(http().post(`/api/v1/admin/books/${id}/media/audio`)).attach('file', fx('sample.mp3')).expect(200);
-    expect(au.body.audio).toMatchObject({ status: 'uploaded', durationSeconds: 3, sizeBytes: 12348 });
+    expect(au.body.audio).toMatchObject({ durationSeconds: 3, sizeBytes: 12348 });
+    expect(['uploaded', 'processing']).toContain(au.body.audio.status);
     const vi = await A(http().post(`/api/v1/admin/books/${id}/media/video`)).attach('file', fx('sample.mp4')).expect(200);
     expect(vi.body.video).toMatchObject({ durationSeconds: 2, quality: '240p' });
 
@@ -98,6 +99,7 @@ describe('کاتالوگ و پنل ادمین', () => {
     for (const f of raws) await http().get(`/api/v1/files/covers/../../private/raw/${f}`).expect(404);
     await http().get(`/api/v1/files/raw/${raws[0]}`).expect(404);
 
+    await mediaIdle(app);
     const pub = await A(http().post(`/api/v1/admin/books/${id}/publish`)).expect(200);
     expect(pub.body.status).toBe('published');
 
@@ -123,6 +125,8 @@ describe('کاتالوگ و پنل ادمین', () => {
     await A(http().delete(`/api/v1/admin/books/${id}`), editor).expect(403);
     await A(http().delete(`/api/v1/admin/books/${id}`)).expect(204);
     expect(await fs.readdir(path.join(process.env.STORAGE_DIR!, 'private', 'raw'))).toHaveLength(0);
+    expect(await fs.readdir(path.join(process.env.STORAGE_DIR!, 'private', 'hls'))).toHaveLength(0);
+    expect(await fs.readdir(path.join(process.env.STORAGE_DIR!, 'private', 'preview'))).toHaveLength(0);
     await http().get(cov.body.coverUrl).expect(404);
   });
 
@@ -130,6 +134,7 @@ describe('کاتالوگ و پنل ادمین', () => {
     const b = await A(http().post('/api/v1/admin/books')).send({ ...base, title: 'فقط صوتی', priceBundle: null }).expect(201);
     await A(http().post(`/api/v1/admin/books/${b.body.id}/cover`)).attach('file', fx('cover.png')).expect(200);
     await A(http().post(`/api/v1/admin/books/${b.body.id}/media/audio`)).attach('file', fx('sample.mp3')).expect(200);
+    await mediaIdle(app);
     await A(http().post(`/api/v1/admin/books/${b.body.id}/publish`)).expect(200);
     const d = await http().get(`/api/v1/books/${encodeURIComponent('فقط-صوتی')}`).expect(200);
     expect(d.body).toMatchObject({ hasVideo: false, priceBundle: null, finalPriceBundle: null, finalPriceAudio: 100000 });

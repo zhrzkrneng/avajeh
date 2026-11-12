@@ -3,7 +3,7 @@ import path from 'node:path';
 import { promises as fs } from 'node:fs';
 import { INestApplication } from '@nestjs/common';
 import { Pool } from 'pg';
-import { createTestApp, loginAs } from './setup';
+import { createTestApp, loginAs, mediaIdle } from './setup';
 import { ConsoleSmsProvider } from '../src/auth/sms/sms.provider';
 
 const fx = (n: string) => path.join(__dirname, 'fixtures', n);
@@ -20,6 +20,7 @@ describe('خرید، پرداخت و اشتراک', () => {
     await A(http().post(`/api/v1/admin/books/${b.body.id}/cover`), admin).attach('file', fx('cover.png')).expect(200);
     await A(http().post(`/api/v1/admin/books/${b.body.id}/media/audio`), admin).attach('file', fx('sample.mp3')).expect(200);
     if (opts.video) await A(http().post(`/api/v1/admin/books/${b.body.id}/media/video`), admin).attach('file', fx('sample.mp4')).expect(200);
+    await mediaIdle(app);
     if (opts.publish) await A(http().post(`/api/v1/admin/books/${b.body.id}/publish`), admin).expect(200);
     return b.body.id as string;
   }

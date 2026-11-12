@@ -32,3 +32,9 @@ export async function loginAs(app: INestApplication, sms: ConsoleSmsProvider, po
   const res = await request(app.getHttpServer()).post('/api/v1/auth/otp/verify').send({ mobile, code: sms.lastCodeFor(mobile) }).expect(200);
   return res.body.accessToken;
 }
+
+/** صبر تا پایان پردازش همه‌ی فایل‌های در صف (تبدیل به HLS رمزگذاری‌شده). */
+export async function mediaIdle(app: INestApplication): Promise<void> {
+  const { MediaProcessorService } = await import('../src/media/media-processor.service');
+  await app.get(MediaProcessorService).idle();
+}

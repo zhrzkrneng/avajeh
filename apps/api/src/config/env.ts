@@ -17,6 +17,13 @@ const schema = z.object({
   PAYMENT_GATEWAY: z.enum(['dev']).default('dev'),
   /** آدرس عمومی API برای ساخت آدرس بازگشت از درگاه */
   API_PUBLIC_URL: z.string().url().default('http://localhost:4000'),
+  /** رمزگذاری کلیدهای فایل‌ها در پایگاه داده؛ اگر گم شود فایل‌های پردازش‌شده دیگر پخش نمی‌شوند */
+  MEDIA_KEY_SECRET: z.string().min(32, 'MEDIA_KEY_SECRET باید دست‌کم ۳۲ نویسه باشد'),
+  /** عمر لینک پخش (ثانیه) */
+  STREAM_TOKEN_TTL: z.coerce.number().int().positive().default(6 * 3600),
+  /** سقف دستگاه‌های دانلود آفلاین برای هر کاربر و عمر مجوز آفلاین (روز) */
+  MAX_DOWNLOAD_DEVICES: z.coerce.number().int().positive().default(3),
+  OFFLINE_LICENSE_DAYS: z.coerce.number().int().positive().default(30),
 });
 
 export type Env = z.infer<typeof schema>;

@@ -5,6 +5,7 @@ import { DB, Database } from '../db/database';
 import { bookPeople, books, categories, entitlements, mediaFiles, orderItems, people, publishers } from '../db/schema';
 import { slugify } from './slug';
 import { StorageService } from '../storage/storage.service';
+import { MediaProcessorService } from '../media/media-processor.service';
 
 export type PersonRole = 'author' | 'narrator' | 'translator';
 export interface BookInput {
@@ -26,7 +27,7 @@ const COVER_PREFIX = '/api/v1/files/covers/';
 
 @Injectable()
 export class CatalogService {
-  constructor(@Inject(DB) private readonly db: Database, private readonly storage: StorageService) {}
+  constructor(@Inject(DB) private readonly db: Database, private readonly storage: StorageService, private readonly processor: MediaProcessorService) {}
 
   // ---------- ابزارها ----------
   private async uniqueSlug(title: string, exceptId?: string): Promise<string> {
@@ -78,7 +79,7 @@ export class CatalogService {
     const [ppl, media, cats, pubs] = await Promise.all([
       this.db.select({ bookId: bookPeople.bookId, role: bookPeople.role, name: people.name }).from(bookPeople)
         .innerJoin(people, eq(people.id, bookPeople.personId)).where(inArray(bookPeople.bookId, ids)).orderBy(asc(people.name)),
-      this.db.select({ bookId: mediaFiles.bookId, type: mediaFiles.type, status: mediaFiles.status, durationSeconds: mediaFiles.durationSeconds, sizeBytes: mediaFiles.sizeBytes, quality: mediaFiles.quality })
+      this.db.select({ bookId: mediaFiles.bookId, type: mediaFiles.type, status: mediaFiles.status, durationSeconds: mediaFiles.durationSeconds, sizeBytes: mediaFiles.sizeBytes, quality: mediaFiles.quality, previewPath: mediaFiles.previewPath, error: mediaFiles.error })
         .from(mediaFiles).where(inArray(mediaFiles.bookId, ids)),
       this.db.select().from(categories),
       this.db.select().from(publishers),
@@ -88,7 +89,7 @@ export class CatalogService {
       const audio = media.find((m) => m.bookId === b.id && m.type === 'audio') ?? null;
       const video = media.find((m) => m.bookId === b.id && m.type === 'video') ?? null;
       const cat = cats.find((c) => c.id === b.categoryId) ?? null;
-      const strip = (m: typeof audio) => m && { status: m.status, durationSeconds: m.durationSeconds, sizeBytes: m.sizeBytes, quality: m.quality };
+      const strip = (m: typeof audio) => m && { status: m.status, durationSeconds: m.durationSeconds, sizeBytes: m.sizeBytes, quality: m.quality, hasPreview: !!m.previewPath, error: m.error };
       return {
         ...b,
         coverUrl: b.coverPath ? COVER_PREFIX + b.coverPath : null,
@@ -105,7 +106,8 @@ export class CatalogService {
 
   /** نمای عمومی: فقط فیلدهای لازم برای فروشگاه؛ مسیر فایل‌ها هرگز برنمی‌گردد. */
   private toPublic(b: Awaited<ReturnType<CatalogService['enrich']>>[number]) {
-    const bundleOnSale = b.priceBundle != null && !!b.video;
+    const videoReady = b.video?.status === 'ready';
+    const bundleOnSale = b.priceBundle != null && videoReady;
     return {
       id: b.id, slug: b.slug, title: b.title, description: b.description, coverUrl: b.coverUrl,
       category: b.category, publisher: b.publisher, authors: b.authors, narrators: b.narrators, translators: b.translators,
@@ -113,9 +115,9 @@ export class CatalogService {
       priceAudio: b.priceAudio, finalPriceAudio: applyDiscount(b.priceAudio, b.discountPercent),
       priceBundle: bundleOnSale ? b.priceBundle : null,
       finalPriceBundle: bundleOnSale ? applyDiscount(b.priceBundle!, b.discountPercent) : null,
-      hasVideo: !!b.video,
-      audio: b.audio && { durationSeconds: b.audio.durationSeconds, sizeBytes: b.audio.sizeBytes },
-      video: b.video && { durationSeconds: b.video.durationSeconds, sizeBytes: b.video.sizeBytes, quality: b.video.quality },
+      hasVideo: videoReady,
+      audio: b.audio && { durationSeconds: b.audio.durationSeconds, sizeBytes: b.audio.sizeBytes, hasPreview: b.audio.hasPreview },
+      video: videoReady ? { durationSeconds: b.video!.durationSeconds, sizeBytes: b.video!.sizeBytes, quality: b.video!.quality, hasPreview: b.video!.hasPreview } : null,
       previewAudioSeconds: b.previewAudioSeconds, previewVideoSeconds: b.previewVideoSeconds,
       publishedAt: b.publishedAt,
     };
@@ -190,6 +192,10 @@ export class CatalogService {
       updatedAt: new Date(),
     }).where(eq(books.id, id));
     await this.setPeople(id, input);
+    if (current.previewAudioSeconds !== input.previewAudioSeconds || current.previewVideoSeconds !== input.previewVideoSeconds) {
+      const media = await this.db.select({ id: mediaFiles.id }).from(mediaFiles).where(and(eq(mediaFiles.bookId, id), eq(mediaFiles.status, 'ready')));
+      media.forEach((m) => this.processor.enqueue(m.id, true));
+    }
     return this.adminGet(id);
   }
 
@@ -198,8 +204,13 @@ export class CatalogService {
     const b = await this.adminGet(id);
     const problems: string[] = [];
     if (!b.coverUrl) problems.push('تصویر جلد بارگذاری نشده است');
-    if (!b.audio) problems.push('فایل صوتی بارگذاری نشده است');
+    const state = (m: typeof b.audio, label: string) => {
+      if (m?.status === 'failed') problems.push(`پردازش فایل ${label} ناموفق بود؛ دوباره بارگذاری کنید`);
+      else if (m && m.status !== 'ready') problems.push(`فایل ${label} هنوز در حال پردازش است؛ چند دقیقه‌ی دیگر دوباره تلاش کنید`);
+    };
+    if (!b.audio) problems.push('فایل صوتی بارگذاری نشده است'); else state(b.audio, 'صوتی');
     if (b.priceBundle != null && !b.video) problems.push('قیمت بسته‌ی صوتی + تصویری تعیین شده ولی فایل ویدیو بارگذاری نشده است');
+    else if (b.priceBundle != null) state(b.video, 'ویدیو');
     if (b.authors.length === 0) problems.push('نام نویسنده وارد نشده است');
     if (b.narrators.length === 0) problems.push('نام گوینده وارد نشده است');
     if (problems.length) throw new BadRequestException({ message: 'کتاب هنوز آماده‌ی انتشار نیست', problems });
@@ -220,9 +231,9 @@ export class CatalogService {
       this.db.select({ n: count() }).from(entitlements).where(eq(entitlements.bookId, id)),
     ]);
     if (sold.n > 0 || owned.n > 0) throw new ConflictException({ message: 'این کتاب خریدار دارد و حذف نمی‌شود؛ به‌جای حذف، آن را از انتشار خارج کنید' });
-    const media = await this.db.select({ sourcePath: mediaFiles.sourcePath }).from(mediaFiles).where(eq(mediaFiles.bookId, id));
+    const media = await this.db.select({ sourcePath: mediaFiles.sourcePath, hlsPath: mediaFiles.hlsPath, previewPath: mediaFiles.previewPath }).from(mediaFiles).where(eq(mediaFiles.bookId, id));
     await this.db.delete(books).where(eq(books.id, id));
-    await Promise.all([this.storage.removeCover(b.coverPath), ...media.map((m) => this.storage.removeRaw(m.sourcePath))]);
+    await Promise.all([this.storage.removeCover(b.coverPath), ...media.flatMap((m) => [this.storage.removeRaw(m.sourcePath), this.storage.removeHls(m.hlsPath), this.storage.removePreview(m.previewPath)])]);
   }
 
   async setCover(id: string, file: string) {
@@ -234,10 +245,12 @@ export class CatalogService {
 
   async setMedia(id: string, type: 'audio' | 'video', data: { sourcePath: string; sizeBytes: number; durationSeconds: number | null; quality: string | null }) {
     await this.getBookRow(id);
-    const [old] = await this.db.select({ sourcePath: mediaFiles.sourcePath }).from(mediaFiles).where(and(eq(mediaFiles.bookId, id), eq(mediaFiles.type, type))).limit(1);
-    await this.db.insert(mediaFiles).values({ bookId: id, type, status: 'uploaded', ...data })
-      .onConflictDoUpdate({ target: [mediaFiles.bookId, mediaFiles.type], set: { ...data, status: 'uploaded', hlsPath: null, previewPath: null, keyId: null, updatedAt: new Date() } });
-    if (old) await this.storage.removeRaw(old.sourcePath);
+    const [old] = await this.db.select({ sourcePath: mediaFiles.sourcePath, hlsPath: mediaFiles.hlsPath, previewPath: mediaFiles.previewPath }).from(mediaFiles).where(and(eq(mediaFiles.bookId, id), eq(mediaFiles.type, type))).limit(1);
+    const [row] = await this.db.insert(mediaFiles).values({ bookId: id, type, status: 'uploaded', ...data })
+      .onConflictDoUpdate({ target: [mediaFiles.bookId, mediaFiles.type], set: { ...data, status: 'uploaded', hlsPath: null, previewPath: null, keyId: null, keyEnc: null, error: null, updatedAt: new Date() } })
+      .returning({ id: mediaFiles.id });
+    if (old) await Promise.all([this.storage.removeRaw(old.sourcePath), this.storage.removeHls(old.hlsPath), this.storage.removePreview(old.previewPath)]);
+    this.processor.enqueue(row.id);
     await this.db.update(books).set({ updatedAt: new Date() }).where(eq(books.id, id));
     return this.adminGet(id);
   }
@@ -248,9 +261,9 @@ export class CatalogService {
       if (type === 'audio') throw new BadRequestException({ message: 'کتاب منتشرشده باید فایل صوتی داشته باشد؛ ابتدا آن را از انتشار خارج کنید یا فایل جدید بارگذاری کنید' });
       if (b.priceBundle != null) throw new BadRequestException({ message: 'این کتاب با بسته‌ی صوتی + تصویری فروخته می‌شود؛ ابتدا قیمت آن بسته را حذف کنید' });
     }
-    const [m] = await this.db.delete(mediaFiles).where(and(eq(mediaFiles.bookId, id), eq(mediaFiles.type, type))).returning({ sourcePath: mediaFiles.sourcePath });
+    const [m] = await this.db.delete(mediaFiles).where(and(eq(mediaFiles.bookId, id), eq(mediaFiles.type, type))).returning({ sourcePath: mediaFiles.sourcePath, hlsPath: mediaFiles.hlsPath, previewPath: mediaFiles.previewPath });
     if (!m) throw new NotFoundException({ message: 'فایلی برای حذف وجود ندارد' });
-    await this.storage.removeRaw(m.sourcePath);
+    await Promise.all([this.storage.removeRaw(m.sourcePath), this.storage.removeHls(m.hlsPath), this.storage.removePreview(m.previewPath)]);
     return this.adminGet(id);
   }
 

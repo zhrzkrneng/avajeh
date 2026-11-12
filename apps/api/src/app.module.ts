@@ -7,6 +7,7 @@ import { HealthController } from './health/health.controller';
 import { PlansController } from './plans/plans.controller';
 import { CatalogModule } from './catalog/catalog.module';
 import { CommerceModule } from './commerce/commerce.module';
+import { MediaModule } from './media/media.module';
 
 @Global()
 @Module({
@@ -23,7 +24,7 @@ class CoreModule implements OnApplicationShutdown {
 }
 
 @Module({
-  imports: [CoreModule, AuthModule, CatalogModule, CommerceModule],
+  imports: [CoreModule, AuthModule, CatalogModule, CommerceModule, MediaModule],
   controllers: [HealthController, PlansController],
 })
 export class AppModule {}

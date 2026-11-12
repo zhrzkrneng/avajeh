@@ -115,6 +115,10 @@ export const mediaFiles = pgTable('media_files', {
   hlsPath: text('hls_path'),
   previewPath: text('preview_path'),
   keyId: text('key_id'),
+  /** کلید AES-128 همین فایل، رمزشده با MEDIA_KEY_SECRET (AES-256-GCM) */
+  keyEnc: text('key_enc'),
+  /** پیام خطای پردازش برای نمایش به ادمین */
+  error: text('error'),
   durationSeconds: integer('duration_seconds'),
   sizeBytes: integer('size_bytes'),
   quality: text('quality'),

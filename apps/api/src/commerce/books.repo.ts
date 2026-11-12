@@ -12,7 +12,7 @@ export async function loadShopBooks(db: Database, ids: string[]): Promise<Map<st
   const [rows, vids] = await Promise.all([
     db.select({ id: books.id, slug: books.slug, title: books.title, coverPath: books.coverPath, status: books.status, priceAudio: books.priceAudio, priceBundle: books.priceBundle, discountPercent: books.discountPercent })
       .from(books).where(inArray(books.id, ids)),
-    db.select({ bookId: mediaFiles.bookId }).from(mediaFiles).where(and(inArray(mediaFiles.bookId, ids), eq(mediaFiles.type, 'video'))),
+    db.select({ bookId: mediaFiles.bookId }).from(mediaFiles).where(and(inArray(mediaFiles.bookId, ids), eq(mediaFiles.type, 'video'), eq(mediaFiles.status, 'ready'))),
   ]);
   const hasVideo = new Set(vids.map((v) => v.bookId));
   for (const r of rows) out.set(r.id, { ...r, hasVideo: hasVideo.has(r.id) });

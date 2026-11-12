@@ -20,9 +20,17 @@ export class StorageService implements OnModuleInit {
   get coversDir() { return path.join(this.root, 'public', 'covers'); }
   get rawDir() { return path.join(this.root, 'private', 'raw'); }
   get tmpDir() { return path.join(this.root, 'private', 'tmp'); }
+  /** تکه‌های رمزگذاری‌شده‌ی HLS، هر فایل در یک پوشه */
+  get hlsDir() { return path.join(this.root, 'private', 'hls'); }
+  /** پیش‌نمایش‌های کوتاه (بدون رمز؛ فقط چند دقیقه‌ی ابتدایی) */
+  get previewDir() { return path.join(this.root, 'private', 'preview'); }
+  hlsPath(dir: string, file = '') { return path.join(this.hlsDir, path.basename(dir), path.basename(file)); }
+  previewPath(name: string) { return path.join(this.previewDir, path.basename(name)); }
+  async removeHls(dir: string | null | undefined) { if (dir) await fs.rm(path.join(this.hlsDir, path.basename(dir)), { recursive: true, force: true }); }
+  async removePreview(name: string | null | undefined) { if (name) await fs.rm(this.previewPath(name), { force: true }); }
 
   async onModuleInit() {
-    await Promise.all([this.coversDir, this.rawDir, this.tmpDir].map((d) => fs.mkdir(d, { recursive: true })));
+    await Promise.all([this.coversDir, this.rawDir, this.tmpDir, this.hlsDir, this.previewDir].map((d) => fs.mkdir(d, { recursive: true })));
   }
 
   async readHeader(file: string, bytes = 32): Promise<Buffer> {
