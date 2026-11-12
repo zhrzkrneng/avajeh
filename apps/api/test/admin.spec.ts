@@ -169,3 +169,16 @@ describe('پنل ادمین: داشبورد، سفارش‌ها، کاربران
     expect(opts.body.map((b: any) => b.title)).toEqual(['کتاب نمونه‌ی گزارش']);
   });
 });
+
+describe('خروجی CSV', () => {
+  it('جلوگیری از تزریق فرمول و نقل‌قول درست', async () => {
+    const { csvCell } = await import('../src/admin/admin.service');
+    expect(csvCell('=HYPERLINK("x")')).toBe('"\'=HYPERLINK(""x"")"');
+    expect(csvCell('+98')).toBe("'+98");
+    expect(csvCell('@a')).toBe("'@a");
+    expect(csvCell('کتاب، نمونه')).toBe('کتاب، نمونه');
+    expect(csvCell('a,b')).toBe('"a,b"');
+    expect(csvCell(-5)).toBe('-5'); // عدد دست نمی‌خورد
+    expect(csvCell(null)).toBe('');
+  });
+});

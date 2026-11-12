@@ -1,6 +1,6 @@
 'use client';
 import { createContext, useCallback, useContext, useEffect, useState } from 'react';
-import { api, ApiError, publicApi, tokens, TokenPair } from './api';
+import { api, ApiError, publicApi, tokens, TokenPair, tryRefresh } from './api';
 
 export interface Me { id: string; mobile: string; name: string | null; role: 'customer' | 'editor' | 'admin' }
 
@@ -19,11 +19,18 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
-    if (!tokens.refresh) { setLoading(false); return; }
+    if (!tokens.hasSession) { setLoading(false); return; }
+    // توکن دسترسی فقط در حافظه است؛ پس از بارگذاری صفحه اول با کوکی تازه می‌شود.
     // فقط پاسخ «غیرمجاز» از سرور باعث خروج می‌شود؛ قطعی اینترنت کاربر را از حساب بیرون نمی‌کند
-    const load = () => api<Me>('/me').then(setMe).catch((e) => { if (e instanceof ApiError && e.status === 401) tokens.clear(); }).finally(() => setLoading(false));
+    const load = async () => {
+      try {
+        if (!tokens.access) await tryRefresh();
+        if (tokens.access || tokens.hasSession) setMe(await api<Me>('/me'));
+      } catch (e) { if (e instanceof ApiError && e.status === 401) tokens.clear(); }
+      finally { setLoading(false); }
+    };
     load();
-    const onOnline = () => { if (tokens.refresh) load(); };
+    const onOnline = () => { if (tokens.hasSession) load(); };
     window.addEventListener('online', onOnline);
     return () => window.removeEventListener('online', onOnline);
   }, []);
@@ -36,10 +43,10 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   }, []);
 
   const logout = useCallback(async () => {
-    const rt = tokens.refresh;
     tokens.clear();
     setMe(null);
-    if (rt) await publicApi('/auth/logout', { method: 'POST', body: JSON.stringify({ refreshToken: rt }) }).catch(() => undefined);
+    // کوکی را سرور پاک و نشست را باطل می‌کند
+    await publicApi('/auth/logout', { method: 'POST', body: '{}' }).catch(() => undefined);
   }, []);
 
   return <Ctx.Provider value={{ me, loading, loginWith, logout, setMe }}>{children}</Ctx.Provider>;

@@ -140,6 +140,11 @@ docker compose -f deploy/docker-compose.yml logs -f --tail=200 api
 
 ## ۹. عیب‌یابی
 
+**پیام «ارسال کد ورود موقتاً محدود شده است»:**
+- یعنی سقف کل پیامک در ساعت پر شده است (`OTP_GLOBAL_PER_HOUR`، پیش‌فرض ۳۰۰). این ترمزی است که جلوی هزینه‌ی ناخواسته‌ی پیامک را می‌گیرد.
+- اگر کاربران واقعی زیاد شده‌اند، مقدار را در `deploy/.env` بالا ببرید و API را دوباره اجرا کنید.
+- اگر نه، احتمالاً حمله است. لاگ API را ببینید.
+
 **Docker Hub از سرور در دسترس نیست (خطای 403):**
 - گزارش شده که Docker Hub بعضی IPهای ایران را مسدود می‌کند. منابع: [۱](https://acuifex.pages.dev/blog/docker-hub-registry-http-403-forbidden)، [۲](https://www.ssdnodes.com/learn/lang/fa/docker-hub-from-iran-what-works). [منبع دوم](https://www.ssdnodes.com/learn/lang/fa/docker-hub-from-iran-what-works) می‌گوید وضعیت فعلی آن را تأیید نکرده است.
 - **راه‌حل:** یک آینه‌ی رجیستری در `/etc/docker/daemon.json` بگذارید و Docker را دوباره راه بیندازید. نمونه‌هایی که در همان منبع آمده: `mirror.gcr.io` و آینه‌ی لیارا (`docker-mirror.liara.ir`). من هیچ‌کدام را از ایران نیازموده‌ام.

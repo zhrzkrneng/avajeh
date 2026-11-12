@@ -37,6 +37,7 @@ export function saveBlob(blob: Blob, filename: string) {
 
 /** CSV با BOM تا اکسل فارسی را درست نشان دهد */
 export function toCsv(rows: (string | number | null)[][]) {
-  const esc = (v: string | number | null) => { const s = v == null ? '' : String(v); return /[",\n]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s; };
+  // جلوگیری از «تزریق فرمول» در اکسل
+  const esc = (v: string | number | null) => { let s = v == null ? '' : String(v); if (typeof v === 'string' && /^[=+\-@\t\r]/.test(s)) s = `'${s}`; return /[",\n]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s; };
   return new Blob(['﻿' + rows.map((r) => r.map(esc).join(',')).join('\r\n')], { type: 'text/csv;charset=utf-8' });
 }

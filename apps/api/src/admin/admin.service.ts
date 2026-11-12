@@ -22,6 +22,13 @@ export interface OrderFilter { q?: string; status?: 'pending' | 'paid' | 'failed
 
 const n = (v: unknown) => Number(v ?? 0);
 
+/** یک خانه‌ی CSV؛ جلوی «تزریق فرمول» در اکسل را می‌گیرد: متنی که با = + - @ یا tab شروع شود با ' آغاز می‌شود. */
+export function csvCell(v: unknown): string {
+  let s = v == null ? '' : String(v);
+  if (typeof v === 'string' && /^[=+\-@\t\r]/.test(s)) s = `'${s}`;
+  return /[",\n\r]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s;
+}
+
 @Injectable()
 export class AdminService {
   constructor(
@@ -115,7 +122,7 @@ export class AdminService {
 
   async exportOrdersCsv(f: OrderFilter) {
     const { items } = await this.listOrders({ ...f, page: 1 }, 10_000);
-    const esc = (v: unknown) => { const s = v == null ? '' : String(v); return /[",\n]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s; };
+    const esc = csvCell;
     const head = ['شناسه سفارش', 'موبایل', 'اقلام', 'تعداد اقلام', 'مبلغ (تومان)', 'کانال', 'اهدایی', 'وضعیت', 'کد پیگیری', 'زمان ثبت', 'زمان پرداخت'];
     const rows = items.map((o) => [o.id, o.mobile, o.firstItem, o.itemCount, o.total, o.channel, o.gifted ? 'بله' : 'خیر', o.status, o.refId, o.createdAt.toISOString(), o.paidAt?.toISOString() ?? '']);
     // BOM برای نمایش درست فارسی در اکسل
