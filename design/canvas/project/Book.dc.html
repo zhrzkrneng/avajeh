@@ -31,9 +31,13 @@ a{color:#4338CA}a:hover{color:#312E81}
 <section style="display: flex; flex-wrap: wrap; gap: 28px; align-items: flex-start">
 <div style="flex: 0 1 300px; display: flex; flex-direction: column; gap: 14px">
 <div style="aspect-ratio: 1 / 1; border-radius: 20px; background: #1E3A5F; color: #FFFFFF; padding: 24px; box-sizing: border-box; display: flex; flex-direction: column; justify-content: flex-end; gap: 6px"><strong style="font-size: 30px">عنوان کتاب</strong><span style="font-size: 15px; color: #BFDBFE">نام نویسنده</span></div>
-<div style="background: #FFFFFF; border: 1px solid #E4E4E7; border-radius: 16px; padding: 14px; display: flex; align-items: center; gap: 12px">
-<span style="width: 44px; height: 44px; flex: none; border-radius: 50%; background: #F4F4F5; display: flex; align-items: center; justify-content: center"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#52525B" stroke-width="2" stroke-linecap="round"><rect x="5" y="11" width="14" height="9" rx="2"></rect><path d="M8 11V8a4 4 0 0 1 8 0v3"></path></svg></span>
-<span style="font-size: 13px; color: #52525B; line-height: 1.9">فایل صوتی و ویدیو فقط پس از خرید باز می‌شوند.</span>
+<div style="background: #FFFFFF; border: 1px solid #E4E4E7; border-radius: 16px; padding: 14px; display: flex; flex-direction: column; gap: 10px">
+<div style="display: flex; align-items: center; gap: 12px">
+<button aria-label="پخش پیش‌نمایش صوتی" style="width: 48px; height: 48px; flex: none; border-radius: 50%; border: 0; background: #4338CA; display: flex; align-items: center; justify-content: center"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="#FFFFFF"><path d="M8 5v14l11-7z"></path></svg></button>
+<div style="flex: 1; display: flex; flex-direction: column; gap: 6px"><strong style="font-size: 14px">پیش‌نمایش کوتاه صوتی</strong><div style="height: 5px; border-radius: 3px; background: #E4E4E7"><div style="width: 30%; height: 5px; border-radius: 3px; background: #4338CA"></div></div><span style="font-size: 12px; color: #52525B">۰۰:۳۶ از ۰۲:۰۰</span></div>
+</div>
+<button style="height: 44px; border-radius: 12px; border: 1.5px solid #9D174D; background: #FFFFFF; color: #9D174D; font-family: inherit; font-size: 14px; font-weight: 700">تماشای پیش‌نمایش ویدیو (۱ دقیقه)</button>
+<span style="font-size: 12px; color: #52525B; line-height: 1.8">فایل کامل صوت و ویدیو فقط پس از خرید یا دریافت با اشتراک باز می‌شود.</span>
 </div>
 </div>
 
@@ -62,6 +66,7 @@ a{color:#4338CA}a:hover{color:#312E81}
 </sc-for>
 <div style="display: flex; align-items: baseline; justify-content: space-between; border-top: 1px solid #E4E4E7; padding-top: 14px"><span style="font-size: 14px; color: #52525B">قیمت بسته</span><div style="display: flex; align-items: baseline; gap: 6px"><strong style="font-size: 24px">{{total}}</strong><span style="font-size: 13px">تومان</span></div></div>
 <a href="Checkout.dc.html" style="height: 52px; border-radius: 12px; background: #4338CA; color: #FFFFFF; text-decoration: none; font-weight: 700; font-size: 16px; display: flex; align-items: center; justify-content: center">افزودن به سبد خرید</a>
+<div style="border-radius: 14px; background: #FEF3C7; padding: 14px; display: flex; flex-direction: column; gap: 8px"><strong style="font-size: 14px; color: #78350F">عضو آواژه هستید؟</strong><span style="font-size: 13px; color: #78350F; line-height: 1.8">این کتاب را با اشتراک دریافت کنید (۱ کتاب از سهمیه‌ی ماهانه). باقی‌مانده‌ی این ماه: ۱۳ از ۲۰</span><a href="Library.dc.html" style="height: 44px; border-radius: 10px; background: #78350F; color: #FFFFFF; text-decoration: none; font-weight: 700; font-size: 14px; display: flex; align-items: center; justify-content: center">دریافت با اشتراک</a><a href="Subscription.dc.html" style="font-size: 13px; color: #78350F; font-weight: 700">عضو نیستید؟ طرح‌های اشتراک از ماهانه ۳۰۰٬۰۰۰ تومان</a></div>
 <p style="margin: 0; font-size: 12px; color: #52525B; line-height: 1.9">پس از پرداخت، پخش و دانلود رمزگذاری‌شده در سایت و اپلیکیشن باز می‌شود. دانلود مستقیم فایل وجود ندارد. خریداران «فقط صوتی» بعداً می‌توانند با پرداخت مابه‌التفاوت، ویدیو را هم اضافه کنند.</p>
 <div style="display: flex; gap: 10px"><button style="flex: 1; height: 44px; border-radius: 12px; border: 1.5px solid #D4D4D8; background: #FFFFFF; font-family: inherit; font-size: 14px">نشان کردن</button><button style="flex: 1; height: 44px; border-radius: 12px; border: 1.5px solid #D4D4D8; background: #FFFFFF; font-family: inherit; font-size: 14px">هدیه دادن</button></div>
 </aside>
@@ -85,12 +90,12 @@ a{color:#4338CA}a:hover{color:#312E81}
 <div style="display: flex; align-items: center; gap: 14px; padding: 14px; border-radius: 14px; background: #FAFAFA">
 <span style="width: 48px; height: 48px; flex: none; border-radius: 12px; background: #EEF0FF; display: flex; align-items: center; justify-content: center"><svg aria-hidden="true" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#4338CA" stroke-width="2" stroke-linecap="round"><path d="M4 14v-2a8 8 0 0 1 16 0v2"></path><rect x="3" y="14" width="4" height="6" rx="1.5"></rect><rect x="17" y="14" width="4" height="6" rx="1.5"></rect></svg></span>
 <span style="flex: 1; display: flex; flex-direction: column; gap: 2px"><strong style="font-size: 15px">فایل صوتی کامل کتاب</strong><span style="font-size: 13px; color: #52525B">۶ ساعت و ۱۲ دقیقه · در هر دو بسته</span></span>
-<span style="font-size: 12px; font-weight: 700; color: #52525B">قفل تا خرید</span>
+<span style="font-size: 12px; font-weight: 700; color: #52525B">پیش‌نمایش ۲ دقیقه</span>
 </div>
 <div style="display: flex; align-items: center; gap: 14px; padding: 14px; border-radius: 14px; background: #FAFAFA">
 <span style="width: 48px; height: 48px; flex: none; border-radius: 12px; background: #FCE7F3; display: flex; align-items: center; justify-content: center"><svg aria-hidden="true" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#9D174D" stroke-width="2" stroke-linejoin="round"><rect x="3" y="6" width="13" height="12" rx="2"></rect><path d="M16 10l5-3v10l-5-3z"></path></svg></span>
 <span style="flex: 1; display: flex; flex-direction: column; gap: 2px"><strong style="font-size: 15px">فایل ویدیو</strong><span style="font-size: 13px; color: #52525B">۵۲ دقیقه · فقط در بسته‌ی «صوتی + تصویری»</span></span>
-<span style="font-size: 12px; font-weight: 700; color: #52525B">قفل تا خرید</span>
+<span style="font-size: 12px; font-weight: 700; color: #52525B">پیش‌نمایش ۱ دقیقه</span>
 </div>
 </div>
 </div>
@@ -106,7 +111,7 @@ a{color:#4338CA}a:hover{color:#312E81}
 </main>
 </div>
 </x-dc>
-<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":1800}}'>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":1900}}'>
 class Component extends DCLogic {
 constructor(p) { super(p); this.state = { pack: 0 }; }
 renderVals() {

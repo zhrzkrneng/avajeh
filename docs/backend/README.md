@@ -23,18 +23,20 @@
 
 ## ۳. مدل داده (جدول‌های اصلی)
 - `users` (موبایل، نام، نقش: مشتری/ادمین/ویرایشگر)
-- `books` (عنوان، اسلاگ، معرفی، جلد، دسته، وضعیت پیش‌نویس/منتشرشده، `price_audio`، `price_bundle`، تخفیف)
+- `books` (عنوان، اسلاگ، معرفی، جلد، دسته، وضعیت پیش‌نویس/منتشرشده، `price_audio`، `price_bundle`، تخفیف، `preview_audio_seconds`، `preview_video_seconds`)
 - `people` + `book_people` (نویسنده، گوینده، مترجم با نقش)
 - `publishers`, `categories`
-- `media_files` (کتاب، نوع: `audio`/`video` — حداکثر یکی از هر نوع برای هر کتاب، مسیر HLS، شناسه‌ی کلید رمز، مدت، حجم، کیفیت، وضعیت پردازش)
+- `media_files` (کتاب، نوع: `audio`/`video` — حداکثر یکی از هر نوع برای هر کتاب، مسیر HLS، شناسه‌ی کلید رمز، مدت، حجم، کیفیت، وضعیت پردازش)؛ به‌اضافه‌ی کلیپ پیش‌نمایش جدا (`preview_path`) که سرور از ابتدای فایل می‌بُرد — فایل کامل هرگز برای پیش‌نمایش ارسال نمی‌شود
 - `carts`, `cart_items` (کتاب، بسته: `audio` یا `bundle`)
 - `orders`, `order_items` (کتاب، بسته: `audio`/`bundle`/`upgrade`، قیمت لحظه‌ی خرید)
 - `payments` (درگاه، مبلغ، کد مرجع، وضعیت)
-- `entitlements` (کاربر، کتاب، بسته‌ی دارای حق دسترسی) — تنها منبع تصمیم برای باز کردن صوت یا ویدیو
+- `entitlements` (کاربر، کتاب، بسته، منبع: `purchase` یا `subscription`، `expires_at` برای منبع اشتراک) — تنها منبع تصمیم برای باز کردن صوت یا ویدیو
 - `listening_progress` (کاربر، فایل، ثانیه‌ی توقف)
 - `reviews` (امتیاز، متن، خریدار؟، تأییدشده؟)
 - `coupons`, `wallet_transactions`, `home_blocks` (ترتیب بخش‌های صفحه‌ی اصلی)
-- `subscription_plans` (نام، مدت به روز، قیمت، فعال؟)، `subscriptions` (کاربر، طرح، شروع، پایان، پرداخت)، و فیلد `in_subscription` روی `books`
+- `subscription_plans` (نام، مدت به ماه، قیمت، `monthly_quota` = ۲۰، فعال؟) — مقادیر اولیه: ۱ ماه ۳۰۰٬۰۰۰، ۶ ماه ۱٬۵۰۰٬۰۰۰، ۱۲ ماه ۲٬۰۰۰٬۰۰۰ تومان
+- `subscriptions` (کاربر، طرح، شروع، پایان، پرداخت)
+- `subscription_redemptions` (کاربر، اشتراک، کتاب، دوره‌ی ماهانه، تاریخ) — شمارش سهمیه: تعداد ردیف‌های دوره‌ی جاری ≤ `monthly_quota`، با قفل تراکنشی برای جلوگیری از عبور از سقف
 - `devices` (کاربر، شناسه‌ی دستگاه، آخرین استفاده) برای محدودیت تعداد دستگاه و دانلود آفلاین
 
 ## ۴. APIهای اصلی (REST، پیشوند `/api/v1`)
@@ -45,7 +47,8 @@
 - کاربر: `GET /me/orders`، `GET /me/library`، `PUT /me/progress`
 - پخش: `GET /media/:id/stream` ← فهرست HLS با لینک‌های امضاشده‌ی کوتاه‌مدت؛ فقط اگر `entitlements` کاربر آن نوع فایل را شامل شود
 - کلید: `GET /media/:id/key` ← کلید رمزگشایی فقط برای کاربر مجاز و دستگاه ثبت‌شده
-- اشتراک: `GET /subscription-plans`، `POST /subscriptions/checkout`، `GET /me/subscription`
+- اشتراک: `GET /subscription-plans`، `POST /subscriptions/checkout`، `GET /me/subscription` (طرح، پایان، سهمیه‌ی مصرف‌شده و باقی‌مانده)، `POST /subscriptions/redeem/:bookId` (دریافت کتاب با اشتراک)
+- پیش‌نمایش: `GET /media/:id/preview` (عمومی، فقط کلیپ کوتاه)
 - دانلود رمزگذاری‌شده (سایت و اپ): `POST /media/:id/download-token` ← توکن یک‌بارمصرف وابسته به کاربر و دستگاه؛ تکه‌های رمزگذاری‌شده دانلود می‌شوند و فقط پخش‌کننده‌ی آواژه کلید را دارد
 - ارتقا: `POST /orders/upgrade` (پرداخت مابه‌التفاوت `price_bundle − price_audio`)
 - دستگاه‌ها: `POST /me/devices`، `DELETE /me/devices/:id`

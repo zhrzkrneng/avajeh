@@ -2,7 +2,7 @@
 <html lang="fa" dir="rtl">
 <head>
 <meta charset="utf-8">
-<title>اشتراک ماهانه آواژه</title>
+<title>اشتراک آواژه</title>
 <script src="./support.js"></script>
 </head>
 <body>
@@ -25,23 +25,24 @@ a{color:#4338CA}a:hover{color:#312E81}
 
 <main style="max-width: 1280px; margin: 0 auto; padding: 40px 24px 100px; display: flex; flex-direction: column; gap: 36px">
 <section style="text-align: center; display: flex; flex-direction: column; align-items: center; gap: 12px">
-<span style="background: #FEF3C7; color: #92400E; font-size: 13px; font-weight: 700; padding: 5px 12px; border-radius: 999px">اشتراک آواژه</span>
-<h1 style="margin: 0; font-size: 36px; font-weight: 800">گوش دادن نامحدود به کتاب‌های اشتراکی</h1>
-<p style="margin: 0; max-width: 640px; font-size: 16px; line-height: 2; color: #52525B">با اشتراک، همه‌ی کتاب‌هایی که نشان «در اشتراک» دارند را بدون خرید جداگانه گوش کنید. کتاب‌های خارج از اشتراک همچنان جداگانه خریدنی‌اند.</p>
+<span style="background: #FEF3C7; color: #92400E; font-size: 13px; font-weight: 700; padding: 5px 12px; border-radius: 999px">عضویت آواژه</span>
+<h1 style="margin: 0; font-size: 36px; font-weight: 800">هر ماه ۲۰ کتاب، بدون خرید جداگانه</h1>
+<p style="margin: 0; max-width: 680px; font-size: 16px; line-height: 2; color: #52525B">همه‌ی فایل‌های آواژه پولی‌اند. اعضا هر ماه می‌توانند تا ۲۰ کتاب را با اشتراک دریافت کنند و بشنوند، ببینند و به‌صورت رمزگذاری‌شده دانلود کنند. بقیه‌ی کاربران هر کتاب را جداگانه می‌خرند.</p>
 </section>
 
 <section style="display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 18px; align-items: stretch">
 <sc-for list="{{plans}}" as="p" hint-placeholder-count="3">
 <div style="position: relative; background: #FFFFFF; border: {{p.border}}; border-radius: 22px; padding: 26px; display: flex; flex-direction: column; gap: 14px">
-<sc-if value="{{p.best}}" hint-placeholder-val="{{ false }}"><span style="position: absolute; top: -14px; right: 24px; background: #4338CA; color: #FFFFFF; font-size: 13px; font-weight: 700; padding: 5px 12px; border-radius: 999px">پیشنهاد ما</span></sc-if>
+<sc-if value="{{p.best}}" hint-placeholder-val="{{ false }}"><span style="position: absolute; top: -14px; right: 24px; background: #4338CA; color: #FFFFFF; font-size: 13px; font-weight: 700; padding: 5px 12px; border-radius: 999px">به‌صرفه‌ترین</span></sc-if>
 <strong style="font-size: 20px">{{p.name}}</strong>
 <div style="display: flex; align-items: baseline; gap: 6px"><strong style="font-size: 30px">{{p.price}}</strong><span style="font-size: 14px; color: #52525B">تومان</span></div>
+<span style="font-size: 14px; color: #52525B">{{p.perMonth}}</span>
 <span style="font-size: 14px; color: #15803D; font-weight: 700">{{p.save}}</span>
 <ul style="margin: 0; padding: 0 18px 0 0; font-size: 14px; line-height: 2.2; color: #3F3F46">
-<li>دسترسی نامحدود به کتاب‌های اشتراکی</li>
-<li>گوش دادن در وب و اپلیکیشن</li>
-<li>دانلود آفلاین در اپلیکیشن</li>
-<li>{{p.extra}}</li>
+<li>دریافت ۲۰ کتاب در هر ماه</li>
+<li>پخش صوت و ویدیو در وب و اپلیکیشن</li>
+<li>دانلود رمزگذاری‌شده برای پخش آفلاین</li>
+<li>{{p.total}}</li>
 </ul>
 <button style="margin-top: auto; height: 50px; border-radius: 12px; border: 0; background: {{p.btnBg}}; color: {{p.btnFg}}; font-family: inherit; font-size: 16px; font-weight: 700">خرید اشتراک</button>
 </div>
@@ -51,31 +52,32 @@ a{color:#4338CA}a:hover{color:#312E81}
 <section style="display: flex; flex-wrap: wrap; gap: 18px">
 <div style="flex: 1 1 360px; background: #FFFFFF; border: 1px solid #E4E4E7; border-radius: 20px; padding: 22px; display: flex; flex-direction: column; gap: 12px">
 <h2 style="margin: 0; font-size: 20px">وضعیت اشتراک من</h2>
-<div style="display: flex; justify-content: space-between; font-size: 14px"><span style="color: #52525B">طرح فعلی</span><strong>اشتراک سه‌ماهه</strong></div>
-<div style="display: flex; justify-content: space-between; font-size: 14px"><span style="color: #52525B">روزهای باقی‌مانده</span><strong>۴۷ روز</strong></div>
-<div style="height: 8px; border-radius: 4px; background: #E4E4E7"><div style="width: 52%; height: 8px; border-radius: 4px; background: #4338CA"></div></div>
-<label style="display: flex; align-items: center; gap: 10px; font-size: 14px"><input type="checkbox" style="width: 20px; height: 20px; accent-color: #4338CA">یادآوری تمدید با پیامک، ۳ روز پیش از پایان</label>
-<p style="margin: 0; font-size: 12px; color: #52525B; line-height: 1.9">در ایران تمدید خودکار از کارت بانکی رایج نیست؛ برای همین تمدید دستی با یادآوری پیامکی پیشنهاد شده است.</p>
+<div style="display: flex; justify-content: space-between; font-size: 14px"><span style="color: #52525B">طرح فعلی</span><strong>اشتراک ۶ ماهه</strong></div>
+<div style="display: flex; justify-content: space-between; font-size: 14px"><span style="color: #52525B">پایان اشتراک</span><strong>۱۴۰۶/۰۲/۲۱</strong></div>
+<div style="display: flex; justify-content: space-between; font-size: 14px"><span style="color: #52525B">کتاب‌های دریافتی این ماه</span><strong>۷ از ۲۰</strong></div>
+<div style="height: 10px; border-radius: 5px; background: #E4E4E7"><div style="width: 35%; height: 10px; border-radius: 5px; background: #4338CA"></div></div>
+<span style="font-size: 13px; color: #52525B">۱۳ کتاب باقی‌مانده · سهمیه‌ی تازه در ۱۴۰۵/۰۹/۲۱</span>
+<label style="display: flex; align-items: center; gap: 10px; font-size: 14px"><input type="checkbox" checked style="width: 20px; height: 20px; accent-color: #4338CA">یادآوری تمدید با پیامک، ۳ روز پیش از پایان</label>
 </div>
 <div style="flex: 1 1 360px; background: #FFFFFF; border: 1px solid #E4E4E7; border-radius: 20px; padding: 22px; display: flex; flex-direction: column; gap: 10px">
 <h2 style="margin: 0; font-size: 20px">پرسش‌های رایج</h2>
-<details style="border-bottom: 1px solid #F4F4F5; padding: 8px 0"><summary style="font-size: 15px; font-weight: 700; cursor: pointer; min-height: 32px">با پایان اشتراک، کتاب‌ها چه می‌شوند؟</summary><p style="margin: 8px 0 0; font-size: 14px; color: #52525B; line-height: 2">کتاب‌های اشتراکی تا تمدید قفل می‌شوند؛ کتاب‌هایی که خریده‌اید همیشه می‌مانند.</p></details>
-<details style="border-bottom: 1px solid #F4F4F5; padding: 8px 0"><summary style="font-size: 15px; font-weight: 700; cursor: pointer; min-height: 32px">روی چند دستگاه کار می‌کند؟</summary><p style="margin: 8px 0 0; font-size: 14px; color: #52525B; line-height: 2">تعداد دستگاه از پنل ادمین تنظیم می‌شود.</p></details>
-<details style="padding: 8px 0"><summary style="font-size: 15px; font-weight: 700; cursor: pointer; min-height: 32px">کدام کتاب‌ها در اشتراک‌اند؟</summary><p style="margin: 8px 0 0; font-size: 14px; color: #52525B; line-height: 2">کتاب‌های دارای نشان «در اشتراک»؛ ادمین برای هر کتاب تعیین می‌کند.</p></details>
+<details style="border-bottom: 1px solid #F4F4F5; padding: 8px 0"><summary style="font-size: 15px; font-weight: 700; cursor: pointer; min-height: 32px">سهمیه‌ی ۲۰ کتاب چطور حساب می‌شود؟</summary><p style="margin: 8px 0 0; font-size: 14px; color: #52525B; line-height: 2">هر کتابی که با اشتراک دریافت کنید، یک عدد از سهمیه‌ی ماه کم می‌کند. سهمیه هر ماه از روز شروع اشتراک تازه می‌شود.</p></details>
+<details style="border-bottom: 1px solid #F4F4F5; padding: 8px 0"><summary style="font-size: 15px; font-weight: 700; cursor: pointer; min-height: 32px">با پایان اشتراک، کتاب‌ها چه می‌شوند؟</summary><p style="margin: 8px 0 0; font-size: 14px; color: #52525B; line-height: 2">کتاب‌های دریافتی با اشتراک تا تمدید قفل می‌شوند؛ کتاب‌هایی که جداگانه خریده‌اید همیشه می‌مانند.</p></details>
+<details style="padding: 8px 0"><summary style="font-size: 15px; font-weight: 700; cursor: pointer; min-height: 32px">بدون اشتراک چه کنم؟</summary><p style="margin: 8px 0 0; font-size: 14px; color: #52525B; line-height: 2">هر کتاب را جداگانه بخرید: بسته‌ی «فقط صوتی» یا «صوتی + تصویری».</p></details>
 </div>
 </section>
 </main>
 </div>
 </x-dc>
-<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":1250}}'>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":1300}}'>
 class Component extends DCLogic {
 renderVals() {
 const base = { border: '1px solid #E4E4E7', btnBg: '#EEF0FF', btnFg: '#3730A3', best: false };
 return {
 plans: [
-{ ...base, name: 'یک‌ماهه', price: '[ قیمت ]', save: 'بدون تخفیف', extra: 'مناسب برای امتحان کردن' },
-{ ...base, name: 'سه‌ماهه', price: '[ قیمت ]', save: '[ درصد ] صرفه‌جویی', extra: 'یک کتاب هدیه‌ی انتخابی', best: true, border: '2px solid #4338CA', btnBg: '#4338CA', btnFg: '#FFFFFF' },
-{ ...base, name: 'یک‌ساله', price: '[ قیمت ]', save: '[ درصد ] صرفه‌جویی', extra: 'بیشترین صرفه‌جویی' }
+{ ...base, name: 'یک‌ماهه', price: '۳۰۰٬۰۰۰', perMonth: 'ماهانه ۳۰۰٬۰۰۰ تومان', save: 'قیمت پایه', total: 'جمعاً تا ۲۰ کتاب' },
+{ ...base, name: '۶ ماهه', price: '۱٬۵۰۰٬۰۰۰', perMonth: 'معادل ماهانه ۲۵۰٬۰۰۰ تومان', save: '۳۰۰٬۰۰۰ تومان صرفه‌جویی نسبت به ۶ ماه یک‌ماهه', total: 'جمعاً تا ۱۲۰ کتاب' },
+{ ...base, name: 'یک‌ساله', price: '۲٬۰۰۰٬۰۰۰', perMonth: 'معادل ماهانه حدود ۱۶۷٬۰۰۰ تومان', save: '۱٬۶۰۰٬۰۰۰ تومان صرفه‌جویی نسبت به ۱۲ ماه یک‌ماهه', total: 'جمعاً تا ۲۴۰ کتاب', best: true, border: '2px solid #4338CA', btnBg: '#4338CA', btnFg: '#FFFFFF' }
 ]
 };
 }

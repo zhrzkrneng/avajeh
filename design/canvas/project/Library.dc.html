@@ -36,6 +36,7 @@ a{color:#4338CA}a:hover{color:#312E81}
 
 <div style="flex: 999 1 560px; min-width: 0; display: flex; flex-direction: column; gap: 20px">
 <h1 style="margin: 0; font-size: 26px">کتابخانه من</h1>
+<a href="Subscription.dc.html" style="display: flex; flex-wrap: wrap; align-items: center; gap: 14px; padding: 16px 18px; border-radius: 18px; background: #FFFFFF; border: 1px solid #E4E4E7; text-decoration: none; color: #18181B"><strong style="font-size: 15px">اشتراک ۶ ماهه · فعال</strong><span style="flex: 1 1 200px; height: 8px; border-radius: 4px; background: #E4E4E7"><span style="display: block; width: 35%; height: 8px; border-radius: 4px; background: #4338CA"></span></span><span style="font-size: 14px; color: #52525B">۷ از ۲۰ کتاب این ماه دریافت شده</span></a>
 
 <div style="display: grid; grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); gap: 16px">
 <sc-for list="{{owned}}" as="b" hint-placeholder-count="3">
@@ -86,12 +87,13 @@ a{color:#4338CA}a:hover{color:#312E81}
 class Component extends DCLogic {
 renderVals() {
 const both = { pack: 'صوتی + تصویری', tagBg: '#FCE7F3', tagFg: '#9D174D', video: true, upgrade: false, diff: '' };
+const sub = { pack: 'دریافت با اشتراک', tagBg: '#FEF3C7', tagFg: '#92400E', video: true, upgrade: false, diff: '' };
 const audio = { pack: 'فقط صوتی', tagBg: '#EEF0FF', tagFg: '#3730A3', video: false, upgrade: true, diff: '۵۰٬۰۰۰' };
 return {
 owned: [
 { title: 'عنوان کتاب', pct: '38%', color: '#1E3A5F', ...both },
 { title: 'عنوان دوم', pct: '0%', color: '#7C2D12', ...audio },
-{ title: 'عنوان سوم', pct: '90%', color: '#14532D', ...both }
+{ title: 'عنوان سوم', pct: '90%', color: '#14532D', ...sub }
 ]
 };
 }
