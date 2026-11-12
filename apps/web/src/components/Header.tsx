@@ -17,6 +17,7 @@ export function Header() {
           <input id="q" name="q" placeholder="جستجوی کتاب، نویسنده یا گوینده" />
         </form>
         <nav className="header-nav" aria-label="حساب">
+          {me && (me.role === 'admin' || me.role === 'editor') && <Link href="/admin" className="btn btn-outline">پنل مدیریت</Link>}
           {loading ? null : me ? (
             <Link href="/account" className="btn btn-ghost">{me.name ?? 'حساب من'}</Link>
           ) : (

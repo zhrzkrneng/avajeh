@@ -1,6 +1,7 @@
 'use client';
 
-export const API_URL = process.env.NEXT_PUBLIC_API_URL ?? 'http://localhost:4000/api/v1';
+import { API_URL } from './config';
+export { API_URL };
 
 const ACCESS = 'avajeh.access';
 const REFRESH = 'avajeh.refresh';
@@ -39,7 +40,7 @@ async function raw<T>(path: string, init: RequestInit = {}, auth = false): Promi
 }
 
 let refreshing: Promise<boolean> | null = null;
-async function tryRefresh(): Promise<boolean> {
+export async function tryRefresh(): Promise<boolean> {
   const rt = tokens.refresh;
   if (!rt) return false;
   refreshing ??= raw<TokenPair>('/auth/refresh', { method: 'POST', body: JSON.stringify({ refreshToken: rt }) })

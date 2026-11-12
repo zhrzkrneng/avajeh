@@ -51,3 +51,23 @@ export function applyDiscount(price: number, percent: number): number {
   const p = Math.min(Math.max(percent, 0), 100);
   return Math.round((price * (100 - p)) / 100);
 }
+
+/** مدت به فارسی: «۶ ساعت و ۱۲ دقیقه»، «۵۲ دقیقه»، «۴۵ ثانیه» */
+export function formatDuration(seconds: number | null | undefined): string {
+  if (seconds == null || !Number.isFinite(seconds) || seconds < 0) return '—';
+  const s = Math.round(seconds);
+  if (s < 60) return `${toPersianDigits(s)} ثانیه`;
+  const h = Math.floor(s / 3600);
+  const m = Math.round((s % 3600) / 60);
+  if (h === 0) return `${toPersianDigits(m)} دقیقه`;
+  return m === 0 ? `${toPersianDigits(h)} ساعت` : `${toPersianDigits(h)} ساعت و ${toPersianDigits(m)} دقیقه`;
+}
+
+/** حجم به فارسی: «۳۴۰ مگابایت»، «۱٫۲ گیگابایت» */
+export function formatSize(bytes: number | null | undefined): string {
+  if (bytes == null || !Number.isFinite(bytes) || bytes < 0) return '—';
+  const mb = bytes / (1024 * 1024);
+  if (mb < 1) return `${toPersianDigits(Math.max(1, Math.round(bytes / 1024)))} کیلوبایت`;
+  if (mb < 1024) return `${toPersianDigits(Math.round(mb))} مگابایت`;
+  return `${toPersianDigits((mb / 1024).toFixed(1)).replace('.', '٫')} گیگابایت`;
+}

@@ -33,3 +33,15 @@ test('اعمال تخفیف', () => {
   assert.equal(applyDiscount(100000, 100), 0);
   assert.equal(applyDiscount(100000, 150), 0);
 });
+
+import { formatDuration, formatSize } from './index';
+test('مدت و حجم', () => {
+  assert.equal(formatDuration(22320), '۶ ساعت و ۱۲ دقیقه');
+  assert.equal(formatDuration(3120), '۵۲ دقیقه');
+  assert.equal(formatDuration(7200), '۲ ساعت');
+  assert.equal(formatDuration(45), '۴۵ ثانیه');
+  assert.equal(formatDuration(null), '—');
+  assert.equal(formatSize(340 * 1024 * 1024), '۳۴۰ مگابایت');
+  assert.equal(formatSize(1.2 * 1024 ** 3), '۱٫۲ گیگابایت');
+  assert.equal(formatSize(12348), '۱۲ کیلوبایت');
+});
