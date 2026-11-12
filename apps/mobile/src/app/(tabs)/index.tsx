@@ -7,6 +7,7 @@ import type { Category, Paged, PublicBook } from '@/lib/types';
 import { BookCard } from '@/components/BookCard';
 import { Card, ErrorBox, H, Loading, Txt } from '@/components/ui';
 import { C } from '@/lib/theme';
+import { canLinkToWebPurchase } from '@/lib/config';
 
 interface Plan { months: number; price: number; monthlyQuota: number }
 
@@ -32,10 +33,10 @@ export default function Home() {
         <H size={24} style={{ color: C.white }}>بشنو و ببین، هر جا که هستی</H>
         <Txt style={{ color: '#EDE9FE' }}>هر کتاب در دو بسته: فقط صوتی، یا صوتی همراه ویدیو.</Txt>
       </View>
-      <Card style={{ backgroundColor: C.coralSoft, borderColor: C.coralSoft }}>
+      {canLinkToWebPurchase && <Card style={{ backgroundColor: C.coralSoft, borderColor: C.coralSoft }}>
         <H size={20} style={{ color: C.coralDark }}>عضویت آواژه</H>
         <Txt style={{ color: C.coralDark }} small>{plan ? `هر ماه ${toPersianDigits(plan.monthlyQuota)} کتاب، از ماهانه ${formatToman(plan.price)} تومان` : 'هر ماه ۲۰ کتاب با یک اشتراک'}</Txt>
-      </Card>
+      </Card>}
       {err && <ErrorBox text={err} />}
       <H size={22}>تازه‌های آواژه</H>
       {books === null ? (err ? null : <Loading />) : books.length === 0 ? <Txt muted>هنوز کتابی منتشر نشده است.</Txt> : (

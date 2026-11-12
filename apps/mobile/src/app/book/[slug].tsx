@@ -6,7 +6,7 @@ import { useVideoPlayer, VideoView } from 'expo-video';
 import { formatDuration, formatToman, toPersianDigits } from '@avajeh/shared';
 import { api, ApiError, publicApi } from '@/lib/api';
 import { useAuth } from '@/lib/auth';
-import { API_ORIGIN, WEB_URL } from '@/lib/config';
+import { API_ORIGIN, canLinkToWebPurchase, WEB_URL } from '@/lib/config';
 import type { Access, PublicBook } from '@/lib/types';
 import { BookCover } from '@/components/BookCover';
 import { Badge, Btn, Card, ErrorBox, H, Loading, Row, Screen, Txt } from '@/components/ui';
@@ -71,8 +71,10 @@ export default function BookScreen() {
           <Txt weight="bold">قیمت بسته‌ها</Txt>
           <Row style={{ justifyContent: 'space-between' }}><Txt>فقط صوتی</Txt><Txt weight="bold">{formatToman(book.finalPriceAudio)} تومان</Txt></Row>
           {book.finalPriceBundle != null && <Row style={{ justifyContent: 'space-between' }}><Txt>صوتی + تصویری</Txt><Txt weight="bold">{formatToman(book.finalPriceBundle)} تومان</Txt></Row>}
-          <Btn title="خرید در وب‌سایت آواژه" onPress={() => WebBrowser.openBrowserAsync(`${WEB_URL}/books/${encodeURIComponent(book.slug)}`)} />
-          <Txt small muted>پرداخت در مرورگر امن انجام می‌شود؛ پس از پرداخت، کتاب در کتابخانه‌ی اپ ظاهر می‌شود.</Txt>
+          {canLinkToWebPurchase ? (<>
+            <Btn title="خرید در وب‌سایت آواژه" onPress={() => WebBrowser.openBrowserAsync(`${WEB_URL}/books/${encodeURIComponent(book.slug)}`)} />
+            <Txt small muted>پرداخت در مرورگر امن انجام می‌شود؛ پس از پرداخت، کتاب در کتابخانه‌ی اپ ظاهر می‌شود.</Txt>
+          </>) : <Txt small muted>این کتاب هنوز در کتابخانه‌ی شما نیست.</Txt>}
         </>)}
       </Card>
       {access?.subscription && owned !== 'bundle' && (

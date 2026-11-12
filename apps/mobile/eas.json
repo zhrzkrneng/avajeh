@@ -1,0 +1,10 @@
+{
+  "cli": { "appVersionSource": "local" },
+  "build": {
+    "base": { "env": { "EXPO_PUBLIC_API_URL": "https://api.example.ir/api/v1", "EXPO_PUBLIC_WEB_URL": "https://example.ir" } },
+    "preview": { "extends": "base", "distribution": "internal", "android": { "buildType": "apk" }, "env": { "EXPO_PUBLIC_STORE": "direct" } },
+    "direct": { "extends": "base", "android": { "buildType": "apk" }, "env": { "EXPO_PUBLIC_STORE": "direct" } },
+    "bazaar": { "extends": "base", "android": { "buildType": "apk" }, "env": { "EXPO_PUBLIC_STORE": "bazaar" } },
+    "myket": { "extends": "base", "android": { "buildType": "apk" }, "env": { "EXPO_PUBLIC_STORE": "myket" } }
+  }
+}

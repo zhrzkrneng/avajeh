@@ -10,6 +10,7 @@ import { licenseValid } from '@/lib/hls';
 import { BookCover } from '@/components/BookCover';
 import { Badge, Btn, Card, ErrorBox, H, Row, Txt } from '@/components/ui';
 import { C } from '@/lib/theme';
+import { canLinkToWebPurchase } from '@/lib/config';
 
 export default function Library() {
   const { me, loading } = useAuth();
@@ -44,7 +45,7 @@ export default function Library() {
       <H size={28}>کتابخانه من</H>
       {sub?.active
         ? <Card><Txt weight="bold">{sub.active.plan.title} · فعال</Txt><View style={s.meter}><View style={[s.meterFill, { width: `${(sub.active.used / sub.active.quota) * 100}%` }]} /></View><Txt small muted>{toPersianDigits(sub.active.used)} از {toPersianDigits(sub.active.quota)} کتاب این ماه دریافت شده</Txt></Card>
-        : <Card><Txt weight="bold">عضو نیستید</Txt><Txt small muted>با اشتراک، هر ماه ۲۰ کتاب با صوت و ویدیو دریافت کنید.</Txt></Card>}
+        : canLinkToWebPurchase ? <Card><Txt weight="bold">عضو نیستید</Txt><Txt small muted>با اشتراک، هر ماه ۲۰ کتاب با صوت و ویدیو دریافت کنید.</Txt></Card> : null}
       {err && <ErrorBox text={err} />}
       {items?.length === 0 && <Txt muted>هنوز کتابی در کتابخانه‌ی شما نیست.</Txt>}
       {items?.map((i) => (
