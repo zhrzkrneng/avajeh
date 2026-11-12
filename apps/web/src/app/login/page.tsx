@@ -1,14 +1,17 @@
 'use client';
 import { useEffect, useRef, useState } from 'react';
-import { useRouter } from 'next/navigation';
+import { useRouter, useSearchParams } from 'next/navigation';
+import { Suspense } from 'react';
+import { safeNext } from '@/lib/next-path';
 import { normalizeIranMobile, toLatinDigits, toPersianDigits } from '@avajeh/shared';
 import { ApiError, publicApi, TokenPair } from '@/lib/api';
 import { useAuth } from '@/lib/auth';
 
 type Step = 'mobile' | 'code';
 
-export default function LoginPage() {
+function LoginInner() {
   const router = useRouter();
+  const next = safeNext(useSearchParams().get('next'), '');
   const { loginWith } = useAuth();
   const [step, setStep] = useState<Step>('mobile');
   const [mobile, setMobile] = useState('');
@@ -52,7 +55,7 @@ export default function LoginPage() {
     try {
       const pair = await publicApi<TokenPair & { isNewUser: boolean }>('/auth/otp/verify', { method: 'POST', body: JSON.stringify({ mobile, code: c }) });
       await loginWith(pair);
-      router.push(pair.isNewUser ? '/account?welcome=1' : '/account');
+      router.push(next || (pair.isNewUser ? '/account?welcome=1' : '/account'));
     } catch (err) {
       setError(err instanceof ApiError ? err.message : 'خطایی رخ داد');
     } finally { setBusy(false); }
@@ -94,4 +97,8 @@ export default function LoginPage() {
       </div>
     </div>
   );
+}
+
+export default function LoginPage() {
+  return <Suspense><LoginInner /></Suspense>;
 }

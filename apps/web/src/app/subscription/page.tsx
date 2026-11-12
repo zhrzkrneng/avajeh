@@ -1,5 +1,7 @@
 import type { Metadata } from 'next';
 import { getPlans } from '@/lib/server-api';
+
+export const dynamic = 'force-dynamic';
 import { PlanCards } from '@/components/PlanCards';
 
 export const metadata: Metadata = { title: 'عضویت و اشتراک' };

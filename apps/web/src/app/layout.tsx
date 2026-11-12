@@ -6,6 +6,7 @@ import '@fontsource/vazirmatn/latin-400.css';
 import '@fontsource/lalezar/arabic-400.css';
 import './globals.css';
 import { AuthProvider } from '@/lib/auth';
+import { CartProvider } from '@/lib/cart';
 import { Header } from '@/components/Header';
 import { Footer } from '@/components/Footer';
 
@@ -21,9 +22,11 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
     <html lang="fa" dir="rtl">
       <body>
         <AuthProvider>
-          <Header />
-          <main>{children}</main>
-          <Footer />
+          <CartProvider>
+            <Header />
+            <main>{children}</main>
+            <Footer />
+          </CartProvider>
         </AuthProvider>
       </body>
     </html>

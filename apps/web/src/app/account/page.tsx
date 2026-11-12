@@ -33,8 +33,9 @@ function AccountInner() {
     <div className="container page account">
       <nav className="card account-nav" aria-label="حساب کاربری">
         <a className="active" href="/account">اطلاعات حساب</a>
-        <span className="soon">کتابخانه من (گام بعد)</span>
-        <span className="soon">خریدها و فاکتورها (گام بعد)</span>
+        <a href="/library">کتابخانه من</a>
+        <a href="/orders">خریدها و فاکتورها</a>
+        <a href="/subscription">اشتراک من</a>
         <button className="link-btn danger" onClick={async () => { await logout(); router.push('/'); }}>خروج</button>
       </nav>
       <section className="card stack account-main">

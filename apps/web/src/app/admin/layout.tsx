@@ -8,8 +8,9 @@ const NAV = [
   { href: '/admin', label: 'کتاب‌ها' },
   { href: '/admin/books/new', label: 'افزودن کتاب' },
   { href: '/admin/categories', label: 'دسته‌بندی‌ها' },
+  { href: '/admin/coupons', label: 'کدهای تخفیف' },
 ];
-const SOON = ['سفارش‌ها و پرداخت‌ها', 'طرح‌های اشتراک', 'کاربران', 'تخفیف‌ها', 'نظرات'];
+const SOON = ['سفارش‌ها و پرداخت‌ها', 'طرح‌های اشتراک', 'کاربران', 'نظرات'];
 
 export default function AdminLayout({ children }: { children: React.ReactNode }) {
   const { me, loading } = useAuth();

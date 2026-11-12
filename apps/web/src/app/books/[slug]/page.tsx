@@ -51,7 +51,7 @@ export default async function BookPage({ params }: Params) {
           <h1 className="book-title">کتاب صوتی {book.title}</h1>
           <dl className="facts">{facts.map(([k, v]) => <div key={k} className="fact"><dt className="muted">{k}</dt><dd>{v}</dd></div>)}</dl>
         </div>
-        <PackagePicker priceAudio={book.priceAudio} finalPriceAudio={book.finalPriceAudio} priceBundle={book.priceBundle} finalPriceBundle={book.finalPriceBundle} />
+        <PackagePicker bookId={book.id} slug={book.slug} priceAudio={book.priceAudio} finalPriceAudio={book.finalPriceAudio} priceBundle={book.priceBundle} finalPriceBundle={book.finalPriceBundle} />
       </section>
       <section className="card stack">
         <h2 className="h-sub">درباره‌ی کتاب</h2>

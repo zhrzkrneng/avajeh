@@ -1,5 +1,6 @@
 import { formatToman, toPersianDigits } from '@avajeh/shared';
 import type { Plan } from '@/lib/server-api';
+import { BuyPlanButton } from './BuyPlanButton';
 
 /** کارت‌های طرح اشتراک؛ صرفه‌جویی نسبت به پرداخت ماه‌به‌ماه از روی قیمت واقعی طرح یک‌ماهه محاسبه می‌شود. */
 export function PlanCards({ plans }: { plans: Plan[] }) {
@@ -23,7 +24,7 @@ export function PlanCards({ plans }: { plans: Plan[] }) {
               <li>صوت و ویدیو هر کتاب با هم</li>
               <li>دانلود رمزگذاری‌شده در سایت و اپ</li>
             </ul>
-            <button className={`btn btn-block ${isBest ? 'btn-primary' : 'btn-outline'}`} disabled title="پرداخت در گام بعدی پیاده‌سازی می‌شود">خرید اشتراک</button>
+            <BuyPlanButton planId={p.id} primary={isBest} />
           </article>
         );
       })}
