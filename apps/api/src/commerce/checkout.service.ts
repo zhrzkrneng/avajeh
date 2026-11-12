@@ -1,4 +1,4 @@
-import { BadRequestException, Inject, Injectable, NotFoundException } from '@nestjs/common';
+import { BadRequestException, Inject, Injectable, NotFoundException, ServiceUnavailableException } from '@nestjs/common';
 import { and, desc, eq, inArray, sql } from 'drizzle-orm';
 import { DB, Database } from '../db/database';
 import { cartItems, coupons, entitlements, orderItems, orders, payments, subscriptionPlans } from '../db/schema';
@@ -48,7 +48,14 @@ export class CheckoutService {
       return { orderId: o.id, paymentId: p.id };
     });
     if (!paymentId) return { orderId, total, redirectUrl: this.resultUrl(orderId) };
-    const started = await this.gateway.start({ paymentId, amount: total, description, callbackUrl: `${this.env.API_PUBLIC_URL}/api/v1/payments/callback?paymentId=${paymentId}` });
+    let started;
+    try {
+      started = await this.gateway.start({ paymentId, amount: total, description, callbackUrl: `${this.env.API_PUBLIC_URL}/api/v1/payments/callback/${paymentId}` });
+    } catch {
+      await this.db.update(payments).set({ status: 'failed' }).where(eq(payments.id, paymentId));
+      await this.db.update(orders).set({ status: 'failed' }).where(eq(orders.id, orderId));
+      throw new ServiceUnavailableException({ message: 'اتصال به درگاه پرداخت ممکن نشد؛ چند دقیقه‌ی دیگر دوباره تلاش کنید' });
+    }
     await this.db.update(payments).set({ authority: started.authority }).where(eq(payments.id, paymentId));
     return { orderId, total, redirectUrl: started.redirectUrl };
   }

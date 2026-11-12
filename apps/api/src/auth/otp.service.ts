@@ -45,8 +45,14 @@ export class OtpService {
     if (count >= OTP_MAX_PER_HOUR) throw new HttpException({ message: 'تعداد درخواست کد بیش از حد مجاز است؛ یک ساعت دیگر تلاش کنید' }, HttpStatus.TOO_MANY_REQUESTS);
 
     const code = String(randomInt(10000, 100000));
-    await this.db.insert(otpCodes).values({ mobile, codeHash: this.hash(mobile, code), expiresAt: new Date(now + OTP_TTL_SECONDS * 1000) });
-    await this.sms.sendOtp(mobile, code);
+    const [row] = await this.db.insert(otpCodes).values({ mobile, codeHash: this.hash(mobile, code), expiresAt: new Date(now + OTP_TTL_SECONDS * 1000) }).returning({ id: otpCodes.id });
+    try {
+      await this.sms.sendOtp(mobile, code);
+    } catch (e) {
+      // پیامک نرفت: کد حذف می‌شود تا کاربر پشت محدودیت ۶۰ ثانیه و سقف ساعتی گیر نکند
+      await this.db.delete(otpCodes).where(eq(otpCodes.id, row.id));
+      throw e;
+    }
     return { mobile, expiresIn: OTP_TTL_SECONDS, resendIn: OTP_RESEND_SECONDS };
   }
 

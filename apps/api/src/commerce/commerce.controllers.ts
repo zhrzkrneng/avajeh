@@ -111,6 +111,12 @@ export class PaymentsController {
     res.redirect(302, await this.checkout.callback(q));
   }
 
+  /** آدرس بازگشت با شناسه در مسیر (برای درگاه‌هایی که پارامتر به آدرس اضافه می‌کنند، مثل زرین‌پال) */
+  @Get('callback/:paymentId')
+  async callbackPath(@Param('paymentId') paymentId: string, @Query() q: Record<string, string>, @Res() res: Response) {
+    res.redirect(302, await this.checkout.callback({ ...q, paymentId }));
+  }
+
   /** صفحه‌ی درگاه آزمایشی (فقط وقتی PAYMENT_GATEWAY=dev). */
   @Get('dev/:paymentId')
   async devPage(@Param('paymentId', uuid) paymentId: string, @Res() res: Response) {
