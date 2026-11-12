@@ -1,0 +1,138 @@
+<!doctype html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="utf-8">
+<title>سیستم طراحی آواژه</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@400;500;700;800&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0;background:#F8F7F4}
+a{color:#4338CA}a:hover{color:#312E81}
+</style>
+</helmet>
+<div dir="rtl" style="font-family: Vazirmatn, Tahoma, sans-serif; color: #18181B; background: #F8F7F4; padding: 48px 24px 80px">
+<div style="max-width: 1280px; margin: 0 auto; display: flex; flex-direction: column; gap: 48px">
+
+<header style="display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 24px">
+<div style="display: flex; align-items: center; gap: 16px">
+<div style="width: 64px; height: 64px; border-radius: 18px; background: {{primary}}; display: flex; align-items: center; justify-content: center">
+<svg aria-hidden="true" width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="#FFFFFF" stroke-width="2" stroke-linecap="round"><path d="M4 14v-2a8 8 0 0 1 16 0v2"></path><rect x="3" y="14" width="4" height="6" rx="1.5"></rect><rect x="17" y="14" width="4" height="6" rx="1.5"></rect></svg>
+</div>
+<div>
+<h1 style="margin: 0; font-size: 40px; font-weight: 800">آواژه</h1>
+<p style="margin: 4px 0 0; font-size: 18px; color: #52525B">فروشگاه کتاب صوتی — سیستم طراحی نسخه‌ی ۰٫۱</p>
+</div>
+</div>
+<p style="margin: 0; max-width: 520px; font-size: 16px; line-height: 2; color: #52525B">راست‌چین، فونت وزیرمتن، اعداد فارسی، شبکه‌ی ۱۲ ستونه با عرض بیشینه‌ی ۱۲۸۰ پیکسل. هر جزء این صفحه در همه‌ی صفحات دیگر به همین شکل تکرار می‌شود.</p>
+</header>
+
+<section style="display: flex; flex-direction: column; gap: 20px">
+<h2 style="margin: 0; font-size: 24px; font-weight: 700">۱. رنگ‌ها</h2>
+<div style="display: grid; grid-template-columns: repeat(auto-fill, minmax(180px, 1fr)); gap: 16px">
+<div style="background: #FFFFFF; border: 1px solid #E4E4E7; border-radius: 16px; overflow: hidden"><div style="height: 96px; background: {{primary}}"></div><div style="padding: 14px"><strong style="font-size: 15px">اصلی (Primary)</strong><div style="font-size: 13px; color: #52525B; direction: ltr; text-align: right">#4338CA</div><div style="font-size: 13px; color: #52525B">دکمه‌ها، لینک‌ها، پخش</div></div></div>
+<div style="background: #FFFFFF; border: 1px solid #E4E4E7; border-radius: 16px; overflow: hidden"><div style="height: 96px; background: #EEF0FF"></div><div style="padding: 14px"><strong style="font-size: 15px">اصلی کم‌رنگ</strong><div style="font-size: 13px; color: #52525B; direction: ltr; text-align: right">#EEF0FF</div><div style="font-size: 13px; color: #52525B">پس‌زمینه‌ی انتخاب</div></div></div>
+<div style="background: #FFFFFF; border: 1px solid #E4E4E7; border-radius: 16px; overflow: hidden"><div style="height: 96px; background: #F59E0B"></div><div style="padding: 14px"><strong style="font-size: 15px">تأکید (Accent)</strong><div style="font-size: 13px; color: #52525B; direction: ltr; text-align: right">#F59E0B</div><div style="font-size: 13px; color: #52525B">تخفیف و نشان‌ها</div></div></div>
+<div style="background: #FFFFFF; border: 1px solid #E4E4E7; border-radius: 16px; overflow: hidden"><div style="height: 96px; background: #18181B"></div><div style="padding: 14px"><strong style="font-size: 15px">متن اصلی</strong><div style="font-size: 13px; color: #52525B; direction: ltr; text-align: right">#18181B</div><div style="font-size: 13px; color: #52525B">تیترها و متن</div></div></div>
+<div style="background: #FFFFFF; border: 1px solid #E4E4E7; border-radius: 16px; overflow: hidden"><div style="height: 96px; background: #52525B"></div><div style="padding: 14px"><strong style="font-size: 15px">متن فرعی</strong><div style="font-size: 13px; color: #52525B; direction: ltr; text-align: right">#52525B</div><div style="font-size: 13px; color: #52525B">توضیحات، برچسب‌ها</div></div></div>
+<div style="background: #FFFFFF; border: 1px solid #E4E4E7; border-radius: 16px; overflow: hidden"><div style="height: 96px; background: #F8F7F4; border-bottom: 1px solid #E4E4E7"></div><div style="padding: 14px"><strong style="font-size: 15px">زمینه</strong><div style="font-size: 13px; color: #52525B; direction: ltr; text-align: right">#F8F7F4</div><div style="font-size: 13px; color: #52525B">پس‌زمینه‌ی صفحه</div></div></div>
+<div style="background: #FFFFFF; border: 1px solid #E4E4E7; border-radius: 16px; overflow: hidden"><div style="height: 96px; background: #15803D"></div><div style="padding: 14px"><strong style="font-size: 15px">موفقیت</strong><div style="font-size: 13px; color: #52525B; direction: ltr; text-align: right">#15803D</div><div style="font-size: 13px; color: #52525B">پرداخت موفق، موجود</div></div></div>
+<div style="background: #FFFFFF; border: 1px solid #E4E4E7; border-radius: 16px; overflow: hidden"><div style="height: 96px; background: #B91C1C"></div><div style="padding: 14px"><strong style="font-size: 15px">خطا</strong><div style="font-size: 13px; color: #52525B; direction: ltr; text-align: right">#B91C1C</div><div style="font-size: 13px; color: #52525B">خطا، حذف</div></div></div>
+</div>
+</section>
+
+<section style="display: flex; flex-direction: column; gap: 20px">
+<h2 style="margin: 0; font-size: 24px; font-weight: 700">۲. تایپوگرافی — وزیرمتن</h2>
+<div style="background: #FFFFFF; border: 1px solid #E4E4E7; border-radius: 20px; padding: 28px; display: flex; flex-direction: column; gap: 18px">
+<div style="display: flex; flex-wrap: wrap; align-items: baseline; gap: 24px"><span style="width: 140px; font-size: 13px; color: #52525B">تیتر ۱ — ۴۰/۸۰۰</span><span style="font-size: 40px; font-weight: 800">بشنو، هر جا که هستی</span></div>
+<div style="display: flex; flex-wrap: wrap; align-items: baseline; gap: 24px"><span style="width: 140px; font-size: 13px; color: #52525B">تیتر ۲ — ۲۸/۷۰۰</span><span style="font-size: 28px; font-weight: 700">پرفروش‌های این هفته</span></div>
+<div style="display: flex; flex-wrap: wrap; align-items: baseline; gap: 24px"><span style="width: 140px; font-size: 13px; color: #52525B">تیتر ۳ — ۲۰/۷۰۰</span><span style="font-size: 20px; font-weight: 700">درباره‌ی کتاب</span></div>
+<div style="display: flex; flex-wrap: wrap; align-items: baseline; gap: 24px"><span style="width: 140px; font-size: 13px; color: #52525B">متن — ۱۶/۴۰۰</span><span style="font-size: 16px; line-height: 2; max-width: 720px">متن بدنه با فاصله‌ی خط ۲ برای خوانایی بهتر حروف فارسی تنظیم شده است.</span></div>
+<div style="display: flex; flex-wrap: wrap; align-items: baseline; gap: 24px"><span style="width: 140px; font-size: 13px; color: #52525B">ریز — ۱۳/۵۰۰</span><span style="font-size: 13px; font-weight: 500; color: #52525B">گوینده · ۶ ساعت و ۱۲ دقیقه</span></div>
+</div>
+</section>
+
+<section style="display: flex; flex-direction: column; gap: 20px">
+<h2 style="margin: 0; font-size: 24px; font-weight: 700">۳. دکمه‌ها و فیلدها</h2>
+<div style="background: #FFFFFF; border: 1px solid #E4E4E7; border-radius: 20px; padding: 28px; display: flex; flex-direction: column; gap: 24px">
+<div style="display: flex; flex-wrap: wrap; gap: 12px; align-items: center">
+<button style="font-family: inherit; font-size: 16px; font-weight: 700; height: 48px; padding: 0 28px; border-radius: 12px; border: 0; background: {{primary}}; color: #FFFFFF">افزودن به سبد</button>
+<button style="font-family: inherit; font-size: 16px; font-weight: 700; height: 48px; padding: 0 28px; border-radius: 12px; border: 1.5px solid {{primary}}; background: #FFFFFF; color: {{primary}}">شنیدن نمونه</button>
+<button style="font-family: inherit; font-size: 16px; font-weight: 500; height: 48px; padding: 0 20px; border-radius: 12px; border: 0; background: #F4F4F5; color: #18181B">انصراف</button>
+<button style="font-family: inherit; font-size: 16px; font-weight: 700; height: 48px; padding: 0 28px; border-radius: 12px; border: 0; background: #B91C1C; color: #FFFFFF">حذف</button>
+<button aria-label="پخش" style="width: 56px; height: 56px; border-radius: 50%; border: 0; background: {{primary}}; display: flex; align-items: center; justify-content: center"><svg aria-hidden="true" width="24" height="24" viewBox="0 0 24 24" fill="#FFFFFF"><path d="M8 5v14l11-7z"></path></svg></button>
+</div>
+<div style="display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 20px">
+<label style="display: flex; flex-direction: column; gap: 8px; font-size: 14px; font-weight: 500">شماره موبایل<input value="۰۹۱۲ ۱۲۳ ۴۵۶۷" style="font-family: inherit; font-size: 16px; height: 48px; padding: 0 14px; border-radius: 12px; border: 1.5px solid #D4D4D8; background: #FFFFFF; color: #18181B"></label>
+<label style="display: flex; flex-direction: column; gap: 8px; font-size: 14px; font-weight: 500">جستجو<input placeholder="نام کتاب، نویسنده یا گوینده…" style="font-family: inherit; font-size: 16px; height: 48px; padding: 0 14px; border-radius: 12px; border: 1.5px solid {{primary}}; background: #FFFFFF"></label>
+<label style="display: flex; flex-direction: column; gap: 8px; font-size: 14px; font-weight: 500; color: #B91C1C">کد تأیید<input value="۱۲۳" style="font-family: inherit; font-size: 16px; height: 48px; padding: 0 14px; border-radius: 12px; border: 1.5px solid #B91C1C; background: #FFFFFF"><span style="font-size: 13px">کد باید ۵ رقم باشد</span></label>
+</div>
+</div>
+</section>
+
+<section style="display: flex; flex-direction: column; gap: 20px">
+<h2 style="margin: 0; font-size: 24px; font-weight: 700">۴. کارت کتاب، نشان‌ها و قیمت</h2>
+<div style="display: flex; flex-wrap: wrap; gap: 24px; align-items: flex-start">
+<a href="Book.dc.html" style="width: 200px; text-decoration: none; color: #18181B; display: flex; flex-direction: column; gap: 10px">
+<div style="position: relative; height: 200px; border-radius: 14px; background: #1E3A5F; padding: 16px; box-sizing: border-box; display: flex; flex-direction: column; justify-content: flex-end; color: #FFFFFF">
+<span style="position: absolute; top: 10px; right: 10px; background: #F59E0B; color: #18181B; font-size: 12px; font-weight: 700; padding: 3px 8px; border-radius: 8px">۲۰٪ تخفیف</span>
+<strong style="font-size: 20px">کتاب نمونه</strong><span style="font-size: 12px; opacity: .85">نام نویسنده</span>
+</div>
+<strong style="font-size: 15px">عنوان کتاب صوتی</strong>
+<span style="font-size: 13px; color: #52525B">گوینده: نام گوینده</span>
+<div style="display: flex; align-items: center; gap: 8px"><s style="font-size: 13px; color: #52525B">۱۵۰٬۰۰۰</s><strong style="font-size: 16px">۱۲۰٬۰۰۰ <span style="font-size: 12px; font-weight: 500">تومان</span></strong></div>
+</a>
+<div style="display: flex; flex-direction: column; gap: 14px">
+<div style="display: flex; flex-wrap: wrap; gap: 8px">
+<span style="background: #EEF0FF; color: #3730A3; font-size: 13px; font-weight: 700; padding: 6px 12px; border-radius: 999px">کتاب صوتی</span>
+<span style="background: #FEF3C7; color: #92400E; font-size: 13px; font-weight: 700; padding: 6px 12px; border-radius: 999px">پرفروش</span>
+<span style="background: #DCFCE7; color: #166534; font-size: 13px; font-weight: 700; padding: 6px 12px; border-radius: 999px">رایگان</span>
+<span style="background: #F4F4F5; color: #3F3F46; font-size: 13px; font-weight: 700; padding: 6px 12px; border-radius: 999px">نسخه‌ی فیزیکی</span>
+</div>
+<div style="display: flex; align-items: center; gap: 6px; font-size: 14px"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="#F59E0B"><path d="M12 2l3 6.9 7.5.6-5.7 4.9 1.8 7.3L12 17.8 5.4 21.7l1.8-7.3L1.5 9.5 9 8.9z"></path></svg><strong>۴٫۶</strong><span style="color: #52525B">از ۱۲۸ نظر</span></div>
+<p style="margin: 0; font-size: 14px; color: #52525B; line-height: 2; max-width: 520px">قیمت همیشه با جداکننده‌ی هزارگان فارسی (٬) و واحد «تومان» نمایش داده می‌شود. قیمت قبل از تخفیف خط می‌خورد و درصد تخفیف روی جلد می‌نشیند.</p>
+</div>
+</div>
+</section>
+
+<section style="display: flex; flex-direction: column; gap: 20px">
+<h2 style="margin: 0; font-size: 24px; font-weight: 700">۵. پخش‌کننده‌ی کوچک (چسبیده به پایین صفحه)</h2>
+<div style="background: #18181B; color: #FFFFFF; border-radius: 18px; padding: 14px 18px; display: flex; flex-wrap: wrap; align-items: center; gap: 18px">
+<div style="width: 52px; height: 52px; border-radius: 10px; background: #7C2D12"></div>
+<div style="display: flex; flex-direction: column; gap: 2px; min-width: 160px"><strong style="font-size: 15px">عنوان کتاب در حال پخش</strong><span style="font-size: 13px; color: #D4D4D8">فصل ۳ از ۱۲</span></div>
+<div style="display: flex; align-items: center; gap: 10px">
+<button aria-label="۱۵ ثانیه جلو" style="width: 44px; height: 44px; border-radius: 50%; border: 0; background: transparent; color: #FFFFFF; font-family: inherit; font-size: 13px">+۱۵</button>
+<button aria-label="مکث" style="width: 48px; height: 48px; border-radius: 50%; border: 0; background: #FFFFFF; display: flex; align-items: center; justify-content: center"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="#18181B"><rect x="6" y="5" width="4" height="14"></rect><rect x="14" y="5" width="4" height="14"></rect></svg></button>
+<button aria-label="۱۵ ثانیه عقب" style="width: 44px; height: 44px; border-radius: 50%; border: 0; background: transparent; color: #FFFFFF; font-family: inherit; font-size: 13px">−۱۵</button>
+</div>
+<div style="flex: 1 1 240px; display: flex; align-items: center; gap: 10px; font-size: 13px; color: #D4D4D8"><span>۱۲:۰۴</span><div style="flex: 1; height: 6px; border-radius: 3px; background: #3F3F46"><div style="width: 38%; height: 6px; border-radius: 3px; background: #A5B4FC; margin-right: 0"></div></div><span>۳۱:۴۰</span></div>
+<button style="font-family: inherit; height: 36px; padding: 0 12px; border-radius: 10px; border: 1px solid #52525B; background: transparent; color: #FFFFFF; font-size: 13px">سرعت ۱٫۲۵×</button>
+</div>
+</section>
+
+<section style="display: flex; flex-direction: column; gap: 20px">
+<h2 style="margin: 0; font-size: 24px; font-weight: 700">۶. فاصله‌ها، گوشه‌ها و اصول</h2>
+<div style="display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 16px">
+<div style="background: #FFFFFF; border: 1px solid #E4E4E7; border-radius: 16px; padding: 20px; font-size: 14px; line-height: 2"><strong style="font-size: 16px">فاصله‌ها</strong><br>مقیاس ۴ پیکسلی: ۴، ۸، ۱۲، ۱۶، ۲۴، ۳۲، ۴۸، ۶۴</div>
+<div style="background: #FFFFFF; border: 1px solid #E4E4E7; border-radius: 16px; padding: 20px; font-size: 14px; line-height: 2"><strong style="font-size: 16px">گوشه‌ها</strong><br>فیلد و دکمه ۱۲، کارت ۱۶، جلد ۱۴، نشان‌ها کاملاً گرد</div>
+<div style="background: #FFFFFF; border: 1px solid #E4E4E7; border-radius: 16px; padding: 20px; font-size: 14px; line-height: 2"><strong style="font-size: 16px">دسترس‌پذیری</strong><br>تضاد رنگ متن دست‌کم ۴٫۵ به ۱، اهداف لمسی دست‌کم ۴۴ پیکسل، همه‌ی دکمه‌های آیکونی برچسب دارند</div>
+<div style="background: #FFFFFF; border: 1px solid #E4E4E7; border-radius: 16px; padding: 20px; font-size: 14px; line-height: 2"><strong style="font-size: 16px">واکنش‌گرا</strong><br>موبایل اول: ۳۶۰، ۷۶۸، ۱۰۲۴، ۱۲۸۰ پیکسل؛ منو در موبایل به نوار پایین تبدیل می‌شود</div>
+</div>
+</section>
+
+</div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"primary":{"editor":"color","default":"#4338CA","options":["#4338CA","#0F766E","#9F1239","#1D4ED8"]},"$preview":{"width":1440,"height":2100}}'>
+class Component extends DCLogic {
+renderVals() {
+return { primary: this.props.primary ?? '#4338CA' };
+}
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,124 @@
+<!doctype html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="utf-8">
+<title>پنل ادمین آواژه</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@400;500;700;800&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0;background:#F4F4F5}
+a{color:#4338CA}a:hover{color:#312E81}
+</style>
+</helmet>
+<div dir="rtl" style="font-family: Vazirmatn, Tahoma, sans-serif; color: #18181B; background: #F4F4F5; display: flex; flex-wrap: wrap; align-items: stretch">
+
+<nav aria-label="منوی مدیریت" style="flex: 1 1 240px; background: #18181B; color: #D4D4D8; padding: 24px 14px; display: flex; flex-direction: column; gap: 4px; font-size: 15px">
+<strong style="color: #FFFFFF; font-size: 22px; padding: 0 12px 18px">آواژه · مدیریت</strong>
+<a href="#" style="padding: 12px; border-radius: 10px; color: #D4D4D8; text-decoration: none">داشبورد</a>
+<a href="#" style="padding: 12px; border-radius: 10px; background: #4338CA; color: #FFFFFF; font-weight: 700; text-decoration: none">محصولات (کتاب‌ها)</a>
+<a href="#" style="padding: 12px; border-radius: 10px; color: #D4D4D8; text-decoration: none">دسته‌بندی‌ها</a>
+<a href="#" style="padding: 12px; border-radius: 10px; color: #D4D4D8; text-decoration: none">نویسندگان، گویندگان، ناشران</a>
+<a href="#" style="padding: 12px; border-radius: 10px; color: #D4D4D8; text-decoration: none">سفارش‌ها و ارسال</a>
+<a href="#" style="padding: 12px; border-radius: 10px; color: #D4D4D8; text-decoration: none">کاربران</a>
+<a href="#" style="padding: 12px; border-radius: 10px; color: #D4D4D8; text-decoration: none">تخفیف‌ها و کدها</a>
+<a href="#" style="padding: 12px; border-radius: 10px; color: #D4D4D8; text-decoration: none">مدیریت صفحه‌ی اصلی و بنرها</a>
+<a href="#" style="padding: 12px; border-radius: 10px; color: #D4D4D8; text-decoration: none">نظرات</a>
+<a href="#" style="padding: 12px; border-radius: 10px; color: #D4D4D8; text-decoration: none">روش‌های ارسال و هزینه‌ها</a>
+<a href="#" style="padding: 12px; border-radius: 10px; color: #D4D4D8; text-decoration: none">تنظیمات و نقش‌ها</a>
+</nav>
+
+<main style="flex: 999 1 640px; min-width: 0; padding: 28px 24px 80px; display: flex; flex-direction: column; gap: 22px">
+<div style="display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px"><h1 style="margin: 0; font-size: 26px">محصولات</h1><a href="#new" style="height: 46px; padding: 0 20px; border-radius: 12px; background: #4338CA; color: #FFFFFF; text-decoration: none; font-weight: 700; display: flex; align-items: center">+ افزودن کتاب جدید</a></div>
+
+<div style="display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 14px">
+<div style="background: #FFFFFF; border-radius: 16px; padding: 18px; display: flex; flex-direction: column; gap: 6px"><span style="font-size: 13px; color: #52525B">فروش امروز</span><strong style="font-size: 22px">[ مبلغ ]</strong></div>
+<div style="background: #FFFFFF; border-radius: 16px; padding: 18px; display: flex; flex-direction: column; gap: 6px"><span style="font-size: 13px; color: #52525B">سفارش‌های در انتظار ارسال</span><strong style="font-size: 22px">[ تعداد ]</strong></div>
+<div style="background: #FFFFFF; border-radius: 16px; padding: 18px; display: flex; flex-direction: column; gap: 6px"><span style="font-size: 13px; color: #52525B">کتاب‌های فعال</span><strong style="font-size: 22px">[ تعداد ]</strong></div>
+<div style="background: #FFFFFF; border-radius: 16px; padding: 18px; display: flex; flex-direction: column; gap: 6px"><span style="font-size: 13px; color: #52525B">نظرات در انتظار تأیید</span><strong style="font-size: 22px">[ تعداد ]</strong></div>
+</div>
+
+<section style="background: #FFFFFF; border-radius: 18px; padding: 18px; display: flex; flex-direction: column; gap: 14px">
+<div style="display: flex; flex-wrap: wrap; gap: 10px">
+<input aria-label="جستجو در محصولات" placeholder="جستجو با عنوان یا شابک" style="flex: 1 1 240px; height: 44px; padding: 0 12px; border-radius: 12px; border: 1.5px solid #D4D4D8; font-family: inherit; font-size: 14px">
+<select aria-label="فیلتر وضعیت" style="height: 44px; padding: 0 12px; border-radius: 12px; border: 1.5px solid #D4D4D8; font-family: inherit; font-size: 14px; background: #FFFFFF"><option>همه‌ی وضعیت‌ها</option><option>منتشرشده</option><option>پیش‌نویس</option></select>
+</div>
+<div style="overflow-x: auto">
+<table style="width: 100%; min-width: 720px; border-collapse: collapse; font-size: 14px; text-align: right">
+<thead><tr style="color: #52525B; border-bottom: 1px solid #E4E4E7"><th style="padding: 10px; font-weight: 500">کتاب</th><th style="padding: 10px; font-weight: 500">دسته</th><th style="padding: 10px; font-weight: 500">قیمت (تومان)</th><th style="padding: 10px; font-weight: 500">تخفیف</th><th style="padding: 10px; font-weight: 500">موجودی چاپی</th><th style="padding: 10px; font-weight: 500">وضعیت</th><th style="padding: 10px; font-weight: 500">عملیات</th></tr></thead>
+<tbody>
+<sc-for list="{{rows}}" as="r" hint-placeholder-count="4">
+<tr style="border-bottom: 1px solid #F4F4F5">
+<td style="padding: 10px"><div style="display: flex; align-items: center; gap: 10px"><span style="width: 40px; height: 40px; border-radius: 8px; background: {{r.color}}; flex: none"></span><strong>{{r.title}}</strong></div></td>
+<td style="padding: 10px">{{r.cat}}</td><td style="padding: 10px">{{r.price}}</td><td style="padding: 10px">{{r.off}}</td><td style="padding: 10px">{{r.stock}}</td>
+<td style="padding: 10px"><span style="font-size: 12px; font-weight: 700; padding: 4px 10px; border-radius: 999px; background: {{r.sbg}}; color: {{r.sfg}}">{{r.status}}</span></td>
+<td style="padding: 10px"><div style="display: flex; gap: 6px"><button style="height: 36px; padding: 0 12px; border-radius: 8px; border: 1px solid #D4D4D8; background: #FFFFFF; font-family: inherit">ویرایش</button><button style="height: 36px; padding: 0 12px; border-radius: 8px; border: 0; background: #FEF2F2; color: #B91C1C; font-family: inherit">حذف</button></div></td>
+</tr>
+</sc-for>
+</tbody>
+</table>
+</div>
+</section>
+
+<section id="new" style="background: #FFFFFF; border-radius: 18px; padding: 22px; display: flex; flex-direction: column; gap: 18px">
+<h2 style="margin: 0; font-size: 20px">افزودن / ویرایش کتاب</h2>
+<div style="display: flex; flex-wrap: wrap; gap: 20px">
+<div style="flex: 1 1 260px; display: flex; flex-direction: column; gap: 14px">
+<div style="aspect-ratio: 1 / 1; border: 2px dashed #A1A1AA; border-radius: 16px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 8px; text-align: center; padding: 16px; color: #52525B"><svg aria-hidden="true" width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="#52525B" stroke-width="1.8" stroke-linecap="round"><path d="M12 16V4M7 9l5-5 5 5M4 20h16"></path></svg><strong style="color: #18181B">تصویر جلد</strong><span style="font-size: 13px">کشیدن و رها کردن یا انتخاب فایل · JPG/PNG/WebP، مربع، حداقل ۱۴۰۰ پیکسل</span></div>
+<div style="border: 2px dashed #A1A1AA; border-radius: 16px; padding: 16px; display: flex; flex-direction: column; gap: 8px; color: #52525B"><strong style="color: #18181B">فایل‌های صوتی فصل‌ها</strong><span style="font-size: 13px">MP3/M4A — هر فصل یک فایل؛ ترتیب با کشیدن تغییر می‌کند</span><div style="display: flex; justify-content: space-between; font-size: 13px; background: #F4F4F5; border-radius: 10px; padding: 8px 10px"><span>فصل ۱.mp3</span><span style="color: #15803D">بارگذاری شد · نمونه‌ی رایگان</span></div><div style="display: flex; justify-content: space-between; font-size: 13px; background: #F4F4F5; border-radius: 10px; padding: 8px 10px"><span>فصل ۲.mp3</span><span>۶۴٪</span></div></div>
+</div>
+<div style="flex: 2 1 420px; display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 14px; align-content: start">
+<label style="display: flex; flex-direction: column; gap: 6px; font-size: 14px; font-weight: 500">عنوان کتاب<input style="height: 44px; padding: 0 12px; border-radius: 12px; border: 1.5px solid #D4D4D8; font-family: inherit; font-size: 14px"></label>
+<label style="display: flex; flex-direction: column; gap: 6px; font-size: 14px; font-weight: 500">نویسنده<input style="height: 44px; padding: 0 12px; border-radius: 12px; border: 1.5px solid #D4D4D8; font-family: inherit; font-size: 14px"></label>
+<label style="display: flex; flex-direction: column; gap: 6px; font-size: 14px; font-weight: 500">گوینده<input style="height: 44px; padding: 0 12px; border-radius: 12px; border: 1.5px solid #D4D4D8; font-family: inherit; font-size: 14px"></label>
+<label style="display: flex; flex-direction: column; gap: 6px; font-size: 14px; font-weight: 500">مترجم<input style="height: 44px; padding: 0 12px; border-radius: 12px; border: 1.5px solid #D4D4D8; font-family: inherit; font-size: 14px"></label>
+<label style="display: flex; flex-direction: column; gap: 6px; font-size: 14px; font-weight: 500">ناشر<input style="height: 44px; padding: 0 12px; border-radius: 12px; border: 1.5px solid #D4D4D8; font-family: inherit; font-size: 14px"></label>
+<label style="display: flex; flex-direction: column; gap: 6px; font-size: 14px; font-weight: 500">دسته‌بندی<select style="height: 44px; padding: 0 12px; border-radius: 12px; border: 1.5px solid #D4D4D8; font-family: inherit; font-size: 14px; background: #FFFFFF"><option>رمان و داستان</option><option>روانشناسی</option></select></label>
+<label style="display: flex; flex-direction: column; gap: 6px; font-size: 14px; font-weight: 500">قیمت نسخه‌ی صوتی (تومان)<input style="height: 44px; padding: 0 12px; border-radius: 12px; border: 1.5px solid #D4D4D8; font-family: inherit; font-size: 14px"></label>
+<label style="display: flex; flex-direction: column; gap: 6px; font-size: 14px; font-weight: 500">درصد تخفیف<input style="height: 44px; padding: 0 12px; border-radius: 12px; border: 1.5px solid #D4D4D8; font-family: inherit; font-size: 14px"></label>
+<label style="display: flex; flex-direction: column; gap: 6px; font-size: 14px; font-weight: 500">قیمت نسخه‌ی چاپی (اختیاری)<input style="height: 44px; padding: 0 12px; border-radius: 12px; border: 1.5px solid #D4D4D8; font-family: inherit; font-size: 14px"></label>
+<label style="display: flex; flex-direction: column; gap: 6px; font-size: 14px; font-weight: 500">موجودی انبار چاپی<input style="height: 44px; padding: 0 12px; border-radius: 12px; border: 1.5px solid #D4D4D8; font-family: inherit; font-size: 14px"></label>
+<label style="grid-column: 1 / -1; display: flex; flex-direction: column; gap: 6px; font-size: 14px; font-weight: 500">معرفی کتاب<textarea rows="4" style="padding: 10px 12px; border-radius: 12px; border: 1.5px solid #D4D4D8; font-family: inherit; font-size: 14px; resize: vertical"></textarea></label>
+<div style="grid-column: 1 / -1; display: flex; flex-wrap: wrap; gap: 10px; justify-content: flex-end"><button style="height: 46px; padding: 0 20px; border-radius: 12px; border: 0; background: #F4F4F5; font-family: inherit; font-weight: 500">ذخیره‌ی پیش‌نویس</button><button style="height: 46px; padding: 0 24px; border-radius: 12px; border: 0; background: #4338CA; color: #FFFFFF; font-family: inherit; font-weight: 700">انتشار در سایت</button></div>
+</div>
+</div>
+</section>
+
+<section style="background: #FFFFFF; border-radius: 18px; padding: 22px; display: flex; flex-direction: column; gap: 14px">
+<h2 style="margin: 0; font-size: 20px">مدیریت صفحه‌ی اصلی</h2>
+<p style="margin: 0; font-size: 14px; color: #52525B; line-height: 1.9">ترتیب بخش‌های صفحه‌ی اصلی با کشیدن تغییر می‌کند؛ هر بخش قابل روشن/خاموش کردن است.</p>
+<sc-for list="{{blocks}}" as="k" hint-placeholder-count="4">
+<div style="display: flex; align-items: center; gap: 12px; padding: 12px 14px; border: 1px solid #E4E4E7; border-radius: 12px; font-size: 14px"><span aria-hidden="true" style="color: #A1A1AA">⋮⋮</span><strong style="flex: 1">{{k.name}}</strong><span style="color: #52525B">{{k.kind}}</span><label style="display: flex; align-items: center; gap: 6px"><input type="checkbox" checked style="width: 20px; height: 20px; accent-color: #4338CA">نمایش</label></div>
+</sc-for>
+</section>
+</main>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":1700}}'>
+class Component extends DCLogic {
+renderVals() {
+const pub = { status: 'منتشرشده', sbg: '#DCFCE7', sfg: '#166534' };
+const draft = { status: 'پیش‌نویس', sbg: '#F4F4F5', sfg: '#3F3F46' };
+return {
+rows: [
+{ title: 'عنوان کتاب', cat: 'رمان', price: '۱۵۰٬۰۰۰', off: '۲۰٪', stock: '۴۲', color: '#1E3A5F', ...pub },
+{ title: 'عنوان دوم', cat: 'روانشناسی', price: '۹۵٬۰۰۰', off: '—', stock: '—', color: '#7C2D12', ...pub },
+{ title: 'عنوان سوم', cat: 'تاریخ', price: '۱۶۰٬۰۰۰', off: '۱۵٪', stock: '۸', color: '#14532D', ...pub },
+{ title: 'عنوان چهارم', cat: 'کودک', price: '۷۰٬۰۰۰', off: '—', stock: '—', color: '#581C87', ...draft }
+],
+blocks: [
+{ name: 'بنر اصلی (اسلایدر)', kind: 'بنر' },
+{ name: 'پرفروش‌های این هفته', kind: 'فهرست خودکار' },
+{ name: 'دسته‌بندی‌ها', kind: 'کاشی' },
+{ name: 'تازه‌های صوتی', kind: 'فهرست خودکار' }
+]
+};
+}
+}
+</script>
+</body>
+</html>
