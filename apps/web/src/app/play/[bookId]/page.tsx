@@ -7,13 +7,14 @@ import { useAuth } from '@/lib/auth';
 import { assetUrl } from '@/lib/asset';
 import { getDownload, offlineSource } from '@/lib/offline';
 import { Player } from '@/components/player/Player';
+import { watermarkText } from '@avajeh/shared';
 
 interface Lib { bookId: string; title: string; coverUrl: string | null }
 
 function PlayInner({ bookId }: { bookId: string }) {
   const type = useSearchParams().get('type') === 'video' ? 'video' : 'audio';
   const { me, loading } = useAuth();
-  const [src, setSrc] = useState<{ url: string; mediaId: string | null; start: number; offline: boolean } | null>(null);
+  const [src, setSrc] = useState<{ url: string; mediaId: string | null; start: number; offline: boolean; watermark?: string } | null>(null);
   const [info, setInfo] = useState<Lib | null>(null);
   const [err, setErr] = useState<string | null>(null);
 
@@ -25,7 +26,7 @@ function PlayInner({ bookId }: { bookId: string }) {
         if (!local) throw new Error('برای پخش بدون اینترنت، ابتدا این فایل را دانلود کنید');
         const s = await offlineSource(local); revoke = s.revoke;
         setInfo({ bookId, title: local.title, coverUrl: null });
-        setSrc({ url: s.url, mediaId: null, start: 0, offline: true });
+        setSrc({ url: s.url, mediaId: null, start: 0, offline: true, watermark: local.watermark });
       };
       try {
         if (!navigator.onLine || (!loading && !me)) return await goOffline();
@@ -53,7 +54,7 @@ function PlayInner({ bookId }: { bookId: string }) {
   return (
     <div className="stack">
       {src.offline && <div className="alert alert-info" role="status">پخش از نسخه‌ی دانلودشده (بدون اینترنت)</div>}
-      <Player src={src.url} type={type} title={info?.title ?? 'کتاب'} coverUrl={assetUrl(info?.coverUrl)} startAt={src.start} onProgress={saveProgress} />
+      <Player src={src.url} type={type} title={info?.title ?? 'کتاب'} coverUrl={assetUrl(info?.coverUrl)} startAt={src.start} onProgress={saveProgress} watermark={src.watermark ?? (me ? watermarkText(me.mobile) : undefined)} />
       <Link href="/library" className="small strong">بازگشت به کتابخانه</Link>
     </div>
   );

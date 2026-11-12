@@ -13,7 +13,7 @@ import { licenseValid, parsePlaylist, toLocalPlaylist, toStoredPlaylist } from '
  * - فهرست پخش محلی فقط هنگام پخش در پوشه‌ی موقت ساخته و پس از پخش پاک می‌شود.
  * - مجوز آفلاین تاریخ انقضا دارد و با اتصال به اینترنت تمدید می‌شود.
  */
-export interface DownloadRecord { mediaId: string; bookId: string; type: 'audio' | 'video'; title: string; playlist: string; segments: string[]; licenseExpiresAt: string; bytes: number; savedAt: string }
+export interface DownloadRecord { mediaId: string; bookId: string; type: 'audio' | 'video'; title: string; playlist: string; segments: string[]; licenseExpiresAt: string; bytes: number; savedAt: string; watermark?: string }
 
 export const offlineSupported = Platform.OS !== 'web';
 const root = () => new Directory(Paths.document, 'offline');
@@ -44,7 +44,7 @@ const deviceLabel = () => (Platform.OS === 'ios' ? 'اپ آواژه روی iOS' 
 export async function listDownloads() { return Object.values(await readIndex()); }
 export async function getDownload(bookId: string, type: 'audio' | 'video') { return (await readIndex())[rid(bookId, type)]; }
 
-export async function download(bookId: string, type: 'audio' | 'video', title: string, onProgress: (p: number) => void): Promise<DownloadRecord> {
+export async function download(bookId: string, type: 'audio' | 'video', title: string, onProgress: (p: number) => void, watermark?: string): Promise<DownloadRecord> {
   if (!offlineSupported) throw new Error('دانلود آفلاین فقط در اپلیکیشن موبایل در دسترس است');
   const lic = await api<{ mediaId: string; playlistUrl: string; licenseExpiresAt: string }>(`/me/downloads/${bookId}`, { method: 'POST', body: JSON.stringify({ type, deviceKey: await deviceKey(), label: deviceLabel() }) });
   const text = await (await fetch(lic.playlistUrl)).text();
@@ -62,7 +62,7 @@ export async function download(bookId: string, type: 'audio' | 'video', title: s
     onProgress(Math.round(((i + 1) / p.segmentUrls.length) * 100));
   }
   await secure.set(keyName(lic.mediaId), bytesToBase64(key));
-  const rec: DownloadRecord = { mediaId: lic.mediaId, bookId, type, title, playlist: toStoredPlaylist(text), segments: p.segmentNames, licenseExpiresAt: lic.licenseExpiresAt, bytes, savedAt: new Date().toISOString() };
+  const rec: DownloadRecord = { mediaId: lic.mediaId, bookId, type, title, playlist: toStoredPlaylist(text), segments: p.segmentNames, licenseExpiresAt: lic.licenseExpiresAt, bytes, savedAt: new Date().toISOString(), watermark };
   const ix = await readIndex(); ix[rid(bookId, type)] = rec; await writeIndex(ix);
   return rec;
 }

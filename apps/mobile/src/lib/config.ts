@@ -6,4 +6,5 @@ export const API_URL = process.env.EXPO_PUBLIC_API_URL ?? 'http://localhost:4000
 export const API_ORIGIN = API_URL.replace(/\/api\/v1\/?$/, '');
 /** وب‌سایت، برای تکمیل خرید در مرورگر */
 export const WEB_URL = process.env.EXPO_PUBLIC_WEB_URL ?? 'http://localhost:3000';
-export const assetUrl = (p: string | null | undefined) => (p ? `${API_ORIGIN}${p}` : null);
+/** اگر آدرس از CDN (کامل) باشد همان، وگرنه روی مبدأ API */
+export const assetUrl = (p: string | null | undefined) => (p ? (/^https?:\/\//.test(p) ? p : `${API_ORIGIN}${p}`) : null);

@@ -42,7 +42,7 @@ export default function DownloadsPage() {
       <h1 className="section-title">دانلودها و دستگاه‌ها</h1>
       <p className="muted">فایل‌ها رمزگذاری‌شده در همین مرورگر نگهداری می‌شوند و فقط با پخش‌کننده‌ی آواژه باز می‌شوند.</p>
       {msg && <div className="alert alert-info" role="status">{msg}</div>}
-      {playing && <Player key={playing.url} src={playing.url} type={playing.rec.type} title={playing.rec.title} subtitle="پخش از نسخه‌ی دانلودشده" />}
+      {playing && <Player key={playing.url} src={playing.url} type={playing.rec.type} title={playing.rec.title} subtitle="پخش از نسخه‌ی دانلودشده" watermark={playing.rec.watermark} />}
       <section className="card stack">
         <h2 className="h-sub">دانلودهای این دستگاه</h2>
         {items === null ? <p className="muted">در حال بارگذاری…</p> : items.length === 0 ? <p className="muted">چیزی دانلود نکرده‌اید. از «کتابخانه من» دانلود کنید.</p> : items.map((r) => {

@@ -15,10 +15,17 @@ const fmt = (s: number) => {
 interface Props {
   src: string; type: 'audio' | 'video'; title: string; subtitle?: string; coverUrl?: string | null;
   startAt?: number; onProgress?: (seconds: number) => void;
+  /** متن واترمارک روی ویدیو (شماره‌ی نیمه‌پوشیده‌ی کاربر) */
+  watermark?: string;
 }
 
+/** جایگاه‌های واترمارک؛ هر ۲۰ ثانیه جابه‌جا می‌شود تا با برش یک گوشه حذف نشود. */
+const SPOTS = [{ top: '8%', right: '6%' }, { bottom: '14%', left: '6%' }, { top: '40%', left: '30%' }, { bottom: '10%', right: '8%' }, { top: '12%', left: '10%' }];
+
 /** پخش‌کننده‌ی صوت و ویدیو (HLS رمزگذاری‌شده) با کنترل‌های فارسی. */
-export function Player({ src, type, title, subtitle, coverUrl, startAt = 0, onProgress }: Props) {
+export function Player({ src, type, title, subtitle, coverUrl, startAt = 0, onProgress, watermark }: Props) {
+  const [spot, setSpot] = useState(0);
+  useEffect(() => { if (!watermark) return; const t = setInterval(() => setSpot((s) => (s + 1) % SPOTS.length), 20_000); return () => clearInterval(t); }, [watermark]);
   const el = useRef<HTMLVideoElement>(null);
   const [playing, setPlaying] = useState(false);
   const [time, setTime] = useState(0);
@@ -82,6 +89,7 @@ export function Player({ src, type, title, subtitle, coverUrl, startAt = 0, onPr
           onTimeUpdate={(e) => { setTime(e.currentTarget.currentTime); save(); }}
           onDurationChange={(e) => setDur(e.currentTarget.duration)} onEnded={() => save(true)}
         />
+        {type === 'video' && watermark && <span className="watermark" style={SPOTS[spot]} aria-hidden="true">{watermark}</span>}
         {type === 'audio' && (coverUrl ? <img src={coverUrl} alt="" className="player-cover" /> : <div className="player-cover" aria-hidden="true" />)}
       </div>
       <div className="player-body">

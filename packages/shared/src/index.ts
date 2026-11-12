@@ -82,3 +82,13 @@ export function addMonths(date: Date, months: number): Date {
   d.setUTCDate(Math.min(day, last));
   return d;
 }
+
+/** شماره‌ی نیمه‌پوشیده برای واترمارک: ۰۹۱۲***۴۵۶۷ — برای ردیابی نشت کافی است و شماره‌ی کامل را فاش نمی‌کند. */
+export function maskMobile(mobile: string): string {
+  const m = normalizeIranMobile(mobile) ?? toLatinDigits(mobile);
+  return toPersianDigits(m.length >= 8 ? `${m.slice(0, 4)}***${m.slice(-4)}` : m);
+}
+
+/** متن واترمارک ویدیو */
+/** شماره در «جداساز چپ‌به‌راست» (U+2066…U+2069) قرار می‌گیرد تا ستاره‌ها ترتیب ارقام را در متن راست‌به‌چپ به‌هم نزنند. */
+export const watermarkText = (mobile: string) => `آواژه · \u2066${maskMobile(mobile)}\u2069`;

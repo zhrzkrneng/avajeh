@@ -1,11 +1,11 @@
 import { useEffect, useRef, useState } from 'react';
-import { StyleSheet, View } from 'react-native';
+import { StyleSheet, Text, View } from 'react-native';
 import { useVideoPlayer, VideoView, VideoSource } from 'expo-video';
 import { useEvent } from 'expo';
 import { toPersianDigits } from '@avajeh/shared';
 import { BookCover } from './BookCover';
 import { Btn, ErrorBox, H, Row, Txt } from './ui';
-import { C } from '@/lib/theme';
+import { C, F } from '@/lib/theme';
 
 const SPEEDS = [1, 1.25, 1.5, 2, 0.75];
 const fmt = (s: number) => {
@@ -19,7 +19,11 @@ const fmt = (s: number) => {
  * پخش‌کننده‌ی اپ با expo-video (ExoPlayer در اندروید، AVPlayer در iOS) که HLS رمزگذاری‌شده‌ی AES-128 را
  * به‌صورت بومی پشتیبانی می‌کنند. پخش در پس‌زمینه و کنترل از صفحه‌ی قفل فعال است.
  */
-export function PlayerView({ source, type, title, coverUrl, startAt = 0, onProgress }: { source: VideoSource; type: 'audio' | 'video'; title: string; coverUrl: string | null; startAt?: number; onProgress?: (s: number) => void }) {
+const SPOTS = [{ top: '8%', right: '6%' }, { bottom: '14%', left: '6%' }, { top: '42%', left: '28%' }, { bottom: '10%', right: '8%' }, { top: '12%', left: '10%' }] as const;
+
+export function PlayerView({ source, type, title, coverUrl, startAt = 0, onProgress, watermark }: { source: VideoSource; type: 'audio' | 'video'; title: string; coverUrl: string | null; startAt?: number; onProgress?: (s: number) => void; watermark?: string }) {
+  const [spot, setSpot] = useState(0);
+  useEffect(() => { if (!watermark) return; const t = setInterval(() => setSpot((x) => (x + 1) % SPOTS.length), 20_000); return () => clearInterval(t); }, [watermark]);
   const player = useVideoPlayer(source, (p) => {
     p.timeUpdateEventInterval = 1;
     p.staysActiveInBackground = true;
@@ -52,7 +56,12 @@ export function PlayerView({ source, type, title, coverUrl, startAt = 0, onProgr
   return (
     <View style={s.wrap}>
       {type === 'video'
-        ? <VideoView player={player} style={s.video} contentFit="contain" nativeControls={false} allowsPictureInPicture={false} />
+        ? (
+          <View style={s.videoBox}>
+            <VideoView player={player} style={s.video} contentFit="contain" nativeControls={false} allowsPictureInPicture={false} />
+            {watermark && <Text pointerEvents="none" accessible={false} style={[s.wm, SPOTS[spot]]}>{watermark}</Text>}
+          </View>
+        )
         : <View style={{ alignItems: 'center' }}><BookCover title={title} coverUrl={coverUrl} size={220} /><VideoView player={player} style={{ width: 1, height: 1, opacity: 0 }} /></View>}
       <View style={{ gap: 4 }}>
         <Txt small style={{ color: '#C9CACF' }}>{type === 'audio' ? 'در حال پخش صوت' : 'در حال پخش ویدیو'}</Txt>
@@ -75,7 +84,9 @@ export function PlayerView({ source, type, title, coverUrl, startAt = 0, onProgr
 }
 const s = StyleSheet.create({
   wrap: { backgroundColor: C.charcoal, borderRadius: 24, padding: 20, gap: 16 },
-  video: { width: '100%', aspectRatio: 16 / 9, borderRadius: 14, backgroundColor: '#000' },
+  videoBox: { width: '100%', aspectRatio: 16 / 9, borderRadius: 14, overflow: 'hidden', backgroundColor: '#000' },
+  video: { width: '100%', height: '100%' },
+  wm: { position: 'absolute', color: 'rgba(255,255,255,0.55)', fontFamily: F.bold, fontSize: 13, textShadowColor: 'rgba(0,0,0,0.6)', textShadowRadius: 3 },
   // خط زمان مثل همه‌ی پخش‌کننده‌ها چپ‌به‌راست است
   track: { height: 6, borderRadius: 3, backgroundColor: '#3F3F46', overflow: 'hidden', flexDirection: 'row', direction: 'ltr' },
   fill: { height: 6, backgroundColor: '#C4B5FD' },

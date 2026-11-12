@@ -13,6 +13,8 @@ export interface DownloadRecord {
   mediaId: string; bookId: string; type: 'audio' | 'video'; title: string;
   playlist: string; segments: string[]; wrappedKey: ArrayBuffer; wrapIv: Uint8Array<ArrayBuffer>;
   licenseExpiresAt: string; bytes: number; savedAt: string;
+  /** واترمارک صاحب دانلود، برای پخش آفلاین */
+  watermark?: string;
 }
 const rid = (bookId: string, type: string) => `${bookId}:${type}`;
 
@@ -45,7 +47,7 @@ export async function getDownload(bookId: string, type: 'audio' | 'video') {
 }
 export async function listDownloads() { return idbAll<DownloadRecord>(STORES.downloads); }
 
-export async function download(bookId: string, type: 'audio' | 'video', title: string, onProgress: (p: number) => void): Promise<DownloadRecord> {
+export async function download(bookId: string, type: 'audio' | 'video', title: string, onProgress: (p: number) => void, watermark?: string): Promise<DownloadRecord> {
   if (!tokens.access) throw new Error('ابتدا وارد شوید');
   const dev = await deviceKey();
   const lic = await api<{ mediaId: string; playlistUrl: string; licenseExpiresAt: string }>(`/me/downloads/${bookId}`, { method: 'POST', body: JSON.stringify({ type, deviceKey: dev.id, label: deviceLabel() }) });
@@ -68,7 +70,7 @@ export async function download(bookId: string, type: 'audio' | 'video', title: s
   }
   // فهرست پخش بدون هیچ توکن یا آدرس سرور ذخیره می‌شود
   const playlist = lines.map((l) => (l.startsWith('#EXT-X-KEY') ? l.replace(/URI="[^"]+"/, 'URI="KEY"') : /\/seg_\d{5}\.ts\?/.test(l) ? l.match(/(seg_\d{5}\.ts)/)![1] : l)).join('\n');
-  const rec: DownloadRecord = { mediaId: lic.mediaId, bookId, type, title, playlist, segments: names, wrappedKey, wrapIv, licenseExpiresAt: lic.licenseExpiresAt, bytes, savedAt: new Date().toISOString() };
+  const rec: DownloadRecord = { mediaId: lic.mediaId, bookId, type, title, playlist, segments: names, wrappedKey, wrapIv, licenseExpiresAt: lic.licenseExpiresAt, bytes, savedAt: new Date().toISOString(), watermark };
   await idbPut(STORES.downloads, rid(bookId, type), rec);
   return rec;
 }

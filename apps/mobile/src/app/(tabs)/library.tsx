@@ -1,7 +1,7 @@
 import { useCallback, useState } from 'react';
 import { RefreshControl, ScrollView, StyleSheet, View } from 'react-native';
 import { router, useFocusEffect } from 'expo-router';
-import { formatSize, toPersianDigits } from '@avajeh/shared';
+import { formatSize, toPersianDigits, watermarkText } from '@avajeh/shared';
 import { api } from '@/lib/api';
 import { useAuth } from '@/lib/auth';
 import type { LibItem, SubStatus } from '@/lib/types';
@@ -30,7 +30,7 @@ export default function Library() {
     router.push({ pathname: '/player', params: { bookId: i.bookId, type, title: i.title, cover: i.coverUrl ?? '', ...(offline ? { offline: '1' } : {}) } });
   async function dl(i: LibItem, type: 'audio' | 'video') {
     const k = `${i.bookId}:${type}`; setErr(null); setProgress((p) => ({ ...p, [k]: 0 }));
-    try { await download(i.bookId, type, i.title, (x) => setProgress((p) => ({ ...p, [k]: x }))); await load(); }
+    try { await download(i.bookId, type, i.title, (x) => setProgress((p) => ({ ...p, [k]: x })), me ? watermarkText(me.mobile) : undefined); await load(); }
     catch (e) { setErr((e as Error).message); } finally { setProgress((p) => { const n = { ...p }; delete n[k]; return n; }); }
   }
   const has = (bookId: string, type: string) => dls.find((d) => d.bookId === bookId && d.type === type);

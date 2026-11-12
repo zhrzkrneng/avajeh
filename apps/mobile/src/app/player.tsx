@@ -4,12 +4,15 @@ import { api, ApiError } from '@/lib/api';
 import { getDownload, offlineSource } from '@/lib/offline';
 import { PlayerView } from '@/components/PlayerView';
 import { ErrorBox, InfoBox, Loading, Screen } from '@/components/ui';
+import { useAuth } from '@/lib/auth';
+import { watermarkText } from '@avajeh/shared';
 
 /** پخش آنلاین با لینک امضاشده؛ اگر اینترنت نباشد و فایل دانلود شده باشد، از نسخه‌ی رمزگذاری‌شده‌ی محلی پخش می‌شود. */
 export default function Player() {
   const { bookId, type: t, title, cover, offline } = useLocalSearchParams<{ bookId: string; type?: string; title?: string; cover?: string; offline?: string }>();
   const type = t === 'video' ? 'video' : 'audio';
-  const [src, setSrc] = useState<{ uri: string; mediaId: string | null; start: number; offline: boolean } | null>(null);
+  const { me } = useAuth();
+  const [src, setSrc] = useState<{ uri: string; mediaId: string | null; start: number; offline: boolean; watermark?: string } | null>(null);
   const [err, setErr] = useState<string | null>(null);
 
   useEffect(() => {
@@ -18,7 +21,7 @@ export default function Player() {
       const rec = await getDownload(bookId, type);
       if (!rec) throw new Error('برای پخش بدون اینترنت، ابتدا این فایل را دانلود کنید');
       const s = await offlineSource(rec); cleanup = s.cleanup;
-      setSrc({ uri: s.uri, mediaId: null, start: 0, offline: true });
+      setSrc({ uri: s.uri, mediaId: null, start: 0, offline: true, watermark: rec.watermark });
     };
     (async () => {
       try {
@@ -40,7 +43,7 @@ export default function Player() {
   return (
     <Screen>
       {src.offline && <InfoBox text="پخش از نسخه‌ی دانلودشده (بدون اینترنت)" />}
-      <PlayerView source={{ uri: src.uri, contentType: 'hls', metadata: { title: title ?? 'آواژه', artist: 'آواژه' } }} type={type} title={title ?? 'کتاب'} coverUrl={cover ?? null} startAt={src.start} onProgress={save} />
+      <PlayerView source={{ uri: src.uri, contentType: 'hls', metadata: { title: title ?? 'آواژه', artist: 'آواژه' } }} type={type} title={title ?? 'کتاب'} coverUrl={cover ?? null} startAt={src.start} onProgress={save} watermark={src.watermark ?? (me ? watermarkText(me.mobile) : undefined)} />
     </Screen>
   );
 }

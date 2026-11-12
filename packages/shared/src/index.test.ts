@@ -53,3 +53,10 @@ test('افزودن ماه', () => {
   assert.equal(addMonths(new Date('2026-11-12T08:00:00Z'), 12).toISOString(), '2027-11-12T08:00:00.000Z');
   assert.equal(addMonths(new Date('2026-08-31T00:00:00Z'), 6).toISOString(), '2027-02-28T00:00:00.000Z');
 });
+
+import { maskMobile, watermarkText } from './index';
+test('پوشاندن شماره برای واترمارک', () => {
+  assert.equal(maskMobile('09125550001'), '۰۹۱۲***۰۰۰۱');
+  assert.equal(maskMobile('+989125550001'), '۰۹۱۲***۰۰۰۱');
+  assert.equal(watermarkText('09121234567'), 'آواژه · \u2066۰۹۱۲***۴۵۶۷\u2069');
+});
