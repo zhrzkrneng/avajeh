@@ -1,6 +1,6 @@
 'use client';
 import { createContext, useCallback, useContext, useEffect, useState } from 'react';
-import { api, publicApi, tokens, TokenPair } from './api';
+import { api, ApiError, publicApi, tokens, TokenPair } from './api';
 
 export interface Me { id: string; mobile: string; name: string | null; role: 'customer' | 'editor' | 'admin' }
 
@@ -20,7 +20,12 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
 
   useEffect(() => {
     if (!tokens.refresh) { setLoading(false); return; }
-    api<Me>('/me').then(setMe).catch(() => tokens.clear()).finally(() => setLoading(false));
+    // فقط پاسخ «غیرمجاز» از سرور باعث خروج می‌شود؛ قطعی اینترنت کاربر را از حساب بیرون نمی‌کند
+    const load = () => api<Me>('/me').then(setMe).catch((e) => { if (e instanceof ApiError && e.status === 401) tokens.clear(); }).finally(() => setLoading(false));
+    load();
+    const onOnline = () => { if (tokens.refresh) load(); };
+    window.addEventListener('online', onOnline);
+    return () => window.removeEventListener('online', onOnline);
   }, []);
 
   const loginWith = useCallback(async (pair: TokenPair) => {

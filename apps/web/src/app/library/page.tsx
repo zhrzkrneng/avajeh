@@ -5,6 +5,7 @@ import { toPersianDigits } from '@avajeh/shared';
 import { api } from '@/lib/api';
 import { useRequireAuth } from '@/lib/require-auth';
 import { BookCover } from '@/components/BookCover';
+import { DownloadButton } from '@/components/DownloadButton';
 
 interface Item { bookId: string; slug: string; title: string; coverUrl: string | null; package: 'audio' | 'bundle'; purchase: 'audio' | 'bundle' | null; viaSubscription: boolean; subscriptionExpiresAt: string | null }
 interface Sub { active: { plan: { title: string }; endsAt: string; periodEnd: string; quota: number; used: number; remaining: number } | null; paidUntil: string | null }
@@ -23,7 +24,7 @@ export default function LibraryPage() {
 
   return (
     <div className="container page">
-      <h1 className="section-title">کتابخانه من</h1>
+      <div className="row between"><h1 className="section-title">کتابخانه من</h1><Link href="/downloads" className="btn btn-ghost">دانلودها و دستگاه‌ها</Link></div>
       {sub?.active ? (
         <Link href="/subscription" className="card sub-bar">
           <strong>{sub.active.plan.title} · فعال تا {faDate(sub.paidUntil ?? sub.active.endsAt)}</strong>
@@ -49,11 +50,13 @@ export default function LibraryPage() {
                 </div>
               </div>
               <div className="row tight">
-                <button className="btn btn-primary btn-sm" disabled title="پخش در گام ۴">پخش صوت</button>
-                {i.package === 'bundle' && <button className="btn btn-teal btn-sm" disabled title="پخش در گام ۴">پخش ویدیو</button>}
-                <button className="btn btn-outline btn-sm" disabled title="دانلود در گام ۴">دانلود رمزگذاری‌شده</button>
+                <Link href={`/play/${i.bookId}?type=audio`} className="btn btn-primary btn-sm">پخش صوت</Link>
+                {i.package === 'bundle' && <Link href={`/play/${i.bookId}?type=video`} className="btn btn-teal btn-sm">پخش ویدیو</Link>}
               </div>
-              <span className="muted small">پخش و دانلود به‌زودی فعال می‌شود.</span>
+              <div className="row tight">
+                <DownloadButton bookId={i.bookId} type="audio" title={i.title} />
+                {i.package === 'bundle' && <DownloadButton bookId={i.bookId} type="video" title={i.title} />}
+              </div>
             </div>
           ))}
         </div>

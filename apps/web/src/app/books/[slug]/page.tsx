@@ -5,6 +5,7 @@ import { formatDuration, formatSize } from '@avajeh/shared';
 import { getBook } from '@/lib/server-api';
 import { BookCover } from '@/components/BookCover';
 import { PackagePicker } from '@/components/PackagePicker';
+import { PreviewBox } from '@/components/PreviewBox';
 
 type Params = { params: Promise<{ slug: string }> };
 
@@ -38,10 +39,7 @@ export default async function BookPage({ params }: Params) {
       <section className="book-top">
         <div className="book-cover-col">
           <BookCover title={book.title} coverUrl={book.coverUrl} size="lg" />
-          <div className="card preview-note">
-            <strong>پیش‌نمایش کوتاه</strong>
-            <span className="muted small">پخش پیش‌نمایش صوت{book.hasVideo ? ' و ویدیو' : ''} به‌زودی فعال می‌شود. فایل کامل فقط پس از خرید یا دریافت با اشتراک باز می‌شود.</span>
-          </div>
+          <PreviewBox slug={book.slug} audio={!!book.audio?.hasPreview} video={!!book.video?.hasPreview} audioSeconds={Math.min(book.previewAudioSeconds, book.audio?.durationSeconds ?? Infinity)} videoSeconds={Math.min(book.previewVideoSeconds, book.video?.durationSeconds ?? Infinity)} />
         </div>
         <div className="book-info">
           <div className="row tight">

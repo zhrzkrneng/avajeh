@@ -9,6 +9,7 @@ import { AuthProvider } from '@/lib/auth';
 import { CartProvider } from '@/lib/cart';
 import { Header } from '@/components/Header';
 import { Footer } from '@/components/Footer';
+import { ServiceWorker } from '@/components/ServiceWorker';
 
 export const metadata: Metadata = {
   title: { default: 'آواژه — فروشگاه کتاب صوتی', template: '%s | آواژه' },
@@ -26,6 +27,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
             <Header />
             <main>{children}</main>
             <Footer />
+            <ServiceWorker />
           </CartProvider>
         </AuthProvider>
       </body>

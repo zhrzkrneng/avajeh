@@ -45,7 +45,7 @@ export async function tryRefresh(): Promise<boolean> {
   if (!rt) return false;
   refreshing ??= raw<TokenPair>('/auth/refresh', { method: 'POST', body: JSON.stringify({ refreshToken: rt }) })
     .then((p) => { tokens.set(p); return true; })
-    .catch(() => { tokens.clear(); return false; })
+    .catch((e) => { if (e instanceof ApiError && e.status === 401) tokens.clear(); return false; })
     .finally(() => { refreshing = null; });
   return refreshing;
 }

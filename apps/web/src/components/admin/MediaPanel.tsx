@@ -1,5 +1,5 @@
 'use client';
-import { useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { formatDuration, formatSize, toPersianDigits } from '@avajeh/shared';
 import { api, ApiError } from '@/lib/api';
 import { uploadFile } from '@/lib/upload';
@@ -7,6 +7,7 @@ import type { AdminBook } from '@/lib/types';
 import { BookCover } from '@/components/BookCover';
 
 type Kind = 'cover' | 'audio' | 'video';
+const STATUS: Record<string, [string, string]> = { uploaded: ['در صف پردازش', 'badge-gray'], processing: ['در حال رمزگذاری…', 'badge-violet'], ready: ['رمزگذاری‌شده و آماده‌ی پخش', 'badge-ok'], failed: ['پردازش ناموفق', 'badge-fail'] };
 const META: Record<Kind, { title: string; accept: string; hint: string; path: string }> = {
   cover: { title: 'تصویر جلد', accept: 'image/jpeg,image/png,image/webp', hint: 'JPG، PNG یا WebP، مربع، حداکثر ۵ مگابایت', path: 'cover' },
   audio: { title: 'فایل صوتی کتاب (یک فایل)', accept: 'audio/mpeg,audio/mp4,.mp3,.m4a', hint: 'MP3 یا M4A', path: 'media/audio' },
@@ -41,7 +42,7 @@ function Slot({ book, kind, onChange }: { book: AdminBook; kind: Kind; onChange:
     <div className="slot">
       <div className="row between"><strong>{m.title}</strong>{has && <span className="badge badge-ok">بارگذاری شد</span>}</div>
       {kind === 'cover' ? <BookCover title={book.title} coverUrl={book.coverUrl} size="md" /> : media && (
-        <p className="small">{formatDuration(media.durationSeconds)} · {formatSize(media.sizeBytes)}{media.quality ? ` · ${media.quality}` : ''}<br /><span className="muted">رمزگذاری برای پخش امن در گام ۴ اضافه می‌شود</span></p>
+        <p className="small">{formatDuration(media.durationSeconds)} · {formatSize(media.sizeBytes)}{media.quality ? ` · ${media.quality}` : ''}<br /><span className={`badge small-badge ${STATUS[media.status]?.[1] ?? 'badge-gray'}`}>{STATUS[media.status]?.[0] ?? media.status}</span>{media.error && <span className="err small"> {media.error}</span>}</p>
       )}
       <span className="muted small">{m.hint}</span>
       {progress !== null && (
@@ -60,6 +61,13 @@ function Slot({ book, kind, onChange }: { book: AdminBook; kind: Kind; onChange:
 }
 
 export function MediaPanel({ book, onChange }: { book: AdminBook; onChange: (b: AdminBook) => void }) {
+  const busy = [book.audio, book.video].some((x) => x && (x.status === 'uploaded' || x.status === 'processing'));
+  // تا پایان پردازش، وضعیت هر ۳ ثانیه تازه می‌شود
+  useEffect(() => {
+    if (!busy) return;
+    const t = setInterval(() => api<AdminBook>(`/admin/books/${book.id}`).then(onChange).catch(() => undefined), 3000);
+    return () => clearInterval(t);
+  }, [busy, book.id, onChange]);
   return (
     <section className="card stack">
       <h2 className="h-sub">فایل‌ها</h2>

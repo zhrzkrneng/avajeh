@@ -254,3 +254,26 @@ main { min-height: 60vh; }
 .lib-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); gap: 16px; }
 .lib-card { display: flex; flex-direction: column; gap: 12px; padding: 16px; }
 .table.narrow { min-width: 560px; }
+
+/* ---------- پخش‌کننده ---------- */
+.player { background: var(--charcoal); color: var(--white); border-radius: 24px; padding: 24px; display: flex; flex-wrap: wrap; gap: 24px; align-items: center; }
+.player-stage { flex: 1 1 320px; display: flex; justify-content: center; }
+.player-video { width: 100%; max-height: 70vh; border-radius: 16px; background: #000; aspect-ratio: 16 / 9; }
+.player-kind-audio .player-stage { flex: 0 1 260px; }
+.player-cover { width: 100%; max-width: 260px; aspect-ratio: 1 / 1; border-radius: 18px; object-fit: cover; background: var(--violet-deep); display: block; }
+.player-body { flex: 999 1 320px; min-width: 0; display: flex; flex-direction: column; gap: 16px; }
+.player-title { font-size: clamp(24px, 3vw, 32px); }
+.muted-light { color: #C9CACF; }
+.player-seek { display: flex; align-items: center; gap: 10px; font-size: 13px; color: #C9CACF; direction: ltr; }
+.player-seek input { flex: 1; accent-color: #C4B5FD; height: 24px; }
+.player-controls { display: flex; align-items: center; gap: 14px; }
+.pbtn { width: 52px; height: 52px; border-radius: 50%; border: 0; background: #3A3E45; color: var(--white); font: inherit; font-size: 14px; cursor: pointer; display: flex; align-items: center; justify-content: center; }
+.pbtn-main { width: 68px; height: 68px; background: var(--white); }
+.chip-dark { min-height: 44px; padding: 0 14px; border-radius: 10px; border: 1px solid #5F6368; background: transparent; color: var(--white); font: inherit; font-size: 13px; cursor: pointer; }
+.dl { display: inline-flex; flex-direction: column; gap: 4px; }
+.preview-audio { width: 100%; }
+.preview-video { width: 100%; border-radius: 12px; background: #000; }
+.teal-outline { color: var(--teal); border-color: var(--teal); }
+.player-video-mode { flex-direction: column; flex-wrap: nowrap; align-items: stretch; }
+.player-video-mode .player-stage { flex: none; width: 100%; }
+.player-video-mode .player-body { flex: none; min-width: 0; }
