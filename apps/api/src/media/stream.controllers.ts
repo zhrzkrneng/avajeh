@@ -160,9 +160,10 @@ export class StreamController {
   @Get('books/:slug/preview/:type')
   async preview(@Param('slug') slug: string, @Param('type') type: string, @Res() res: Response) {
     if (type !== 'audio' && type !== 'video') throw new NotFoundException();
-    const [row] = await this.db.select({ previewPath: mediaFiles.previewPath }).from(mediaFiles).innerJoin(books, eq(books.id, mediaFiles.bookId))
+    const [row] = await this.db.select({ previewPath: mediaFiles.previewPath, cdnPrefix: mediaFiles.cdnPrefix }).from(mediaFiles).innerJoin(books, eq(books.id, mediaFiles.bookId))
       .where(and(eq(books.slug, slug), eq(books.status, 'published'), eq(mediaFiles.type, type), eq(mediaFiles.status, 'ready'))).limit(1);
     if (!row?.previewPath) throw new NotFoundException({ message: 'پیش‌نمایش پیدا نشد' });
+    if (row.cdnPrefix && this.env.CDN_BASE_URL) return res.redirect(302, `${this.env.CDN_BASE_URL}/previews/${row.previewPath}`);
     res.set({ 'Cache-Control': 'public, max-age=3600' });
     res.sendFile(this.storage.previewPath(row.previewPath), { headers: { 'Content-Type': type === 'audio' ? 'audio/mp4' : 'video/mp4' } });
   }

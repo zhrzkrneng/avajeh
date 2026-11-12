@@ -15,6 +15,7 @@ import { AccessService } from './access.service';
 import { DevGateway, PAYMENT_GATEWAY, PaymentGateway } from './gateway';
 import { loadShopBooks } from './books.repo';
 import { finalBundle, upgradePrice } from './pricing';
+import { StorageService } from '../storage/storage.service';
 
 const uuid = new ParseUUIDPipe({ exceptionFactory: () => new BadRequestException({ message: 'شناسه نامعتبر است' }) });
 const addSchema = z.object({ package: z.enum(['audio', 'bundle'], { errorMap: () => ({ message: 'بسته باید audio یا bundle باشد' }) }) });
@@ -63,7 +64,7 @@ export class SubscriptionsController {
 @Controller('me')
 @UseGuards(AuthGuard)
 export class MyCommerceController {
-  constructor(@Inject(DB) private readonly db: Database, private readonly subs: SubscriptionService, private readonly checkout: CheckoutService, private readonly access: AccessService) {}
+  constructor(@Inject(DB) private readonly db: Database, private readonly subs: SubscriptionService, private readonly checkout: CheckoutService, private readonly access: AccessService, private readonly storage: StorageService) {}
 
   @Get('subscription') subscription(@CurrentUser() u: AuthUser) { return this.subs.status(u.id); }
   @Get('orders') orders(@CurrentUser() u: AuthUser) { return this.checkout.listOrders(u.id); }
@@ -77,11 +78,11 @@ export class MyCommerceController {
       .orderBy(desc(entitlements.createdAt));
     const ids = [...new Set(rows.map((r) => r.bookId))];
     if (ids.length === 0) return [];
-    const [acc, list] = await Promise.all([this.access.forBooks(u.id, ids), this.db.select({ id: books.id, slug: books.slug, title: books.title, coverPath: books.coverPath }).from(books).where(inArray(books.id, ids))]);
+    const [acc, list] = await Promise.all([this.access.forBooks(u.id, ids), this.db.select({ id: books.id, slug: books.slug, title: books.title, coverPath: books.coverPath, coverRemote: books.coverRemote }).from(books).where(inArray(books.id, ids))]);
     return ids.map((id) => {
       const b = list.find((x) => x.id === id)!;
       const a = acc.get(id)!;
-      return { bookId: id, slug: b.slug, title: b.title, coverUrl: b.coverPath ? `/api/v1/files/covers/${b.coverPath}` : null, package: a.effective, purchase: a.purchase, viaSubscription: a.subscription, subscriptionExpiresAt: a.subscriptionExpiresAt };
+      return { bookId: id, slug: b.slug, title: b.title, coverUrl: this.storage.coverUrl(b.coverPath, b.coverRemote), package: a.effective, purchase: a.purchase, viaSubscription: a.subscription, subscriptionExpiresAt: a.subscriptionExpiresAt };
     });
   }
 

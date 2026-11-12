@@ -23,7 +23,6 @@ export interface BookInput {
   previewVideoSeconds: number;
 }
 
-const COVER_PREFIX = '/api/v1/files/covers/';
 
 @Injectable()
 export class CatalogService {
@@ -92,7 +91,7 @@ export class CatalogService {
       const strip = (m: typeof audio) => m && { status: m.status, durationSeconds: m.durationSeconds, sizeBytes: m.sizeBytes, quality: m.quality, hasPreview: !!m.previewPath, error: m.error };
       return {
         ...b,
-        coverUrl: b.coverPath ? COVER_PREFIX + b.coverPath : null,
+        coverUrl: this.storage.coverUrl(b.coverPath, b.coverRemote),
         category: cat && { id: cat.id, slug: cat.slug, title: cat.title },
         publisher: pubs.find((p) => p.id === b.publisherId)?.name ?? null,
         authors: mine.filter((p) => p.role === 'author').map((p) => p.name),
@@ -236,9 +235,9 @@ export class CatalogService {
     await Promise.all([this.storage.removeCover(b.coverPath), ...media.flatMap((m) => [this.storage.removeRaw(m.sourcePath), this.storage.removeHls(m.hlsPath), this.storage.removePreview(m.previewPath)])]);
   }
 
-  async setCover(id: string, file: string) {
+  async setCover(id: string, file: string, remote: boolean) {
     const b = await this.getBookRow(id);
-    await this.db.update(books).set({ coverPath: file, updatedAt: new Date() }).where(eq(books.id, id));
+    await this.db.update(books).set({ coverPath: file, coverRemote: remote, updatedAt: new Date() }).where(eq(books.id, id));
     await this.storage.removeCover(b.coverPath);
     return this.adminGet(id);
   }
@@ -247,7 +246,7 @@ export class CatalogService {
     await this.getBookRow(id);
     const [old] = await this.db.select({ sourcePath: mediaFiles.sourcePath, hlsPath: mediaFiles.hlsPath, previewPath: mediaFiles.previewPath }).from(mediaFiles).where(and(eq(mediaFiles.bookId, id), eq(mediaFiles.type, type))).limit(1);
     const [row] = await this.db.insert(mediaFiles).values({ bookId: id, type, status: 'uploaded', ...data })
-      .onConflictDoUpdate({ target: [mediaFiles.bookId, mediaFiles.type], set: { ...data, status: 'uploaded', hlsPath: null, previewPath: null, keyId: null, keyEnc: null, error: null, updatedAt: new Date() } })
+      .onConflictDoUpdate({ target: [mediaFiles.bookId, mediaFiles.type], set: { ...data, status: 'uploaded', hlsPath: null, previewPath: null, keyId: null, keyEnc: null, cdnPrefix: null, error: null, updatedAt: new Date() } })
       .returning({ id: mediaFiles.id });
     if (old) await Promise.all([this.storage.removeRaw(old.sourcePath), this.storage.removeHls(old.hlsPath), this.storage.removePreview(old.previewPath)]);
     this.processor.enqueue(row.id);

@@ -13,6 +13,14 @@ import { encryptKey } from './key-crypto';
 
 export const KEY_URI_PLACEHOLDER = 'avajeh-key';
 
+async function removeLocalSegments(dir: string): Promise<void> {
+  for (const e of await fs.readdir(dir, { withFileTypes: true })) {
+    const full = path.join(dir, e.name);
+    if (e.isDirectory()) await removeLocalSegments(full);
+    else if (e.name.endsWith('.ts')) await fs.rm(full, { force: true });
+  }
+}
+
 export interface Rendition { height: number; bitrate: string; maxrate: string; bufsize: string }
 const LADDER: Rendition[] = [
   { height: 360, bitrate: '700k', maxrate: '750k', bufsize: '1400k' },
@@ -99,6 +107,10 @@ export class MediaProcessorService implements OnApplicationBootstrap {
     try {
       if (previewOnly) {
         await run(previewArgs, 10 * 60_000);
+        if (this.storage.remote.enabled) {
+          await this.storage.remote.putFile(`previews/${previewName}`, this.storage.previewPath(previewName), isVideo ? 'video/mp4' : 'audio/mp4', 'public, max-age=86400');
+          await fs.rm(this.storage.previewPath(previewName), { force: true });
+        }
         await this.db.update(mediaFiles).set({ previewPath: previewName, updatedAt: new Date() }).where(eq(mediaFiles.id, mediaId));
         await this.storage.removePreview(m.previewPath);
         return;
@@ -135,8 +147,18 @@ export class MediaProcessorService implements OnApplicationBootstrap {
       // اگر در این فاصله فایل جایگزین یا حذف شده باشد، خروجی کهنه را دور می‌ریزیم
       const [still] = await this.db.select({ sourcePath: mediaFiles.sourcePath, hlsPath: mediaFiles.hlsPath, previewPath: mediaFiles.previewPath }).from(mediaFiles).where(eq(mediaFiles.id, mediaId)).limit(1);
       if (!still || still.sourcePath !== m.sourcePath) { await this.storage.removeHls(dirName); await this.storage.removePreview(previewName); return; }
+      // فضای ابری: تکه‌های رمزگذاری‌شده و پیش‌نمایش بارگذاری و از دیسک پاک می‌شوند؛ فهرست‌های پخش روی سرور می‌مانند
+      let cdnPrefix: string | null = null;
+      if (this.storage.remote.enabled) {
+        const n = await this.storage.remote.putSegments(dir, `hls/${dirName}`);
+        await this.storage.remote.putFile(`previews/${previewName}`, this.storage.previewPath(previewName), isVideo ? 'video/mp4' : 'audio/mp4', 'public, max-age=86400');
+        await removeLocalSegments(dir);
+        await fs.rm(this.storage.previewPath(previewName), { force: true });
+        cdnPrefix = `hls/${dirName}`;
+        this.logger.log(`${n} تکه به فضای ابری رفت`);
+      }
       await this.db.update(mediaFiles).set({
-        status: 'ready', hlsPath: dirName, previewPath: previewName, keyId: randomUUID(), keyEnc: encryptKey(this.env.MEDIA_KEY_SECRET, key),
+        status: 'ready', hlsPath: dirName, previewPath: previewName, cdnPrefix, keyId: randomUUID(), keyEnc: encryptKey(this.env.MEDIA_KEY_SECRET, key),
         durationSeconds: probe.durationSeconds ?? m.durationSeconds, error: null, updatedAt: new Date(),
         ...(isVideo ? { quality: videoLadder(probe.height).map((r) => `${r.height}p`).join('، ') } : {}),
       }).where(eq(mediaFiles.id, mediaId));

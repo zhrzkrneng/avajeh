@@ -5,6 +5,7 @@ import { cartItems, coupons } from '../db/schema';
 import { AccessService, Pkg } from './access.service';
 import { loadShopBooks } from './books.repo';
 import { finalAudio, finalBundle, upgradePrice } from './pricing';
+import { StorageService } from '../storage/storage.service';
 
 export interface CartLine {
   bookId: string; slug: string; title: string; coverUrl: string | null;
@@ -14,7 +15,7 @@ export interface CartView { items: CartLine[]; removed: { title: string; reason:
 
 @Injectable()
 export class CartService {
-  constructor(@Inject(DB) private readonly db: Database, private readonly access: AccessService) {}
+  constructor(@Inject(DB) private readonly db: Database, private readonly access: AccessService, private readonly storage: StorageService) {}
 
   /** سبد با قیمت‌های لحظه‌ای؛ اقلامی که دیگر قابل خرید نیستند حذف و گزارش می‌شوند. */
   async view(userId: string): Promise<CartView> {
@@ -35,7 +36,7 @@ export class CartService {
       if (a?.purchase === 'bundle' || (a?.purchase === 'audio' && r.package === 'audio')) { await drop('این کتاب را قبلاً خریده‌اید'); continue; }
       const upgrade = a?.purchase === 'audio' && r.package === 'bundle';
       items.push({
-        bookId: b.id, slug: b.slug, title: b.title, coverUrl: b.coverPath ? `/api/v1/files/covers/${b.coverPath}` : null,
+        bookId: b.id, slug: b.slug, title: b.title, coverUrl: this.storage.coverUrl(b.coverPath, b.coverRemote),
         package: r.package, kind: upgrade ? 'upgrade' : r.package,
         price: upgrade ? upgradePrice(b)! : r.package === 'bundle' ? finalBundle(b)! : finalAudio(b),
       });

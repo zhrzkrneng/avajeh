@@ -104,8 +104,8 @@ export class AdminBooksController {
     const t = detectFileType(file.buffer.subarray(0, 32));
     if (!COVER_TYPES.has(t)) throw new BadRequestException({ message: 'جلد باید تصویر JPG، PNG یا WebP باشد' });
     await this.catalog.adminGet(id);
-    const name = await this.storage.saveCover(file.buffer, t === 'jpeg' ? 'jpg' : t!);
-    return this.catalog.setCover(id, name);
+    const saved = await this.storage.saveCover(file.buffer, t === 'jpeg' ? 'jpg' : t!);
+    return this.catalog.setCover(id, saved.name, saved.remote);
   }
 
   @Post(':id/media/audio') @HttpCode(200)
