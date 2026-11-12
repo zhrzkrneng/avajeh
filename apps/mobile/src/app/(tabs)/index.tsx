@@ -5,9 +5,8 @@ import { formatToman, toPersianDigits } from '@avajeh/shared';
 import { publicApi } from '@/lib/api';
 import type { Category, Paged, PublicBook } from '@/lib/types';
 import { BookCard } from '@/components/BookCard';
-import { Card, ErrorBox, H, Loading, Txt } from '@/components/ui';
+import { Btn, Card, ErrorBox, H, Loading, Txt } from '@/components/ui';
 import { C } from '@/lib/theme';
-import { canLinkToWebPurchase } from '@/lib/config';
 
 interface Plan { months: number; price: number; monthlyQuota: number }
 
@@ -33,9 +32,10 @@ export default function Home() {
         <H size={24} style={{ color: C.white }}>بشنو و ببین، هر جا که هستی</H>
         <Txt style={{ color: '#EDE9FE' }}>هر کتاب در دو بسته: فقط صوتی، یا صوتی همراه ویدیو.</Txt>
       </View>
-      {canLinkToWebPurchase && <Card style={{ backgroundColor: C.coralSoft, borderColor: C.coralSoft }}>
+      {<Card style={{ backgroundColor: C.coralSoft, borderColor: C.coralSoft }}>
         <H size={20} style={{ color: C.coralDark }}>عضویت آواژه</H>
         <Txt style={{ color: C.coralDark }} small>{plan ? `هر ماه ${toPersianDigits(plan.monthlyQuota)} کتاب، از ماهانه ${formatToman(plan.price)} تومان` : 'هر ماه ۲۰ کتاب با یک اشتراک'}</Txt>
+        <Btn kind="coral" title="دیدن طرح‌های اشتراک" onPress={() => router.push('/subscription')} />
       </Card>}
       {err && <ErrorBox text={err} />}
       <H size={22}>تازه‌های آواژه</H>

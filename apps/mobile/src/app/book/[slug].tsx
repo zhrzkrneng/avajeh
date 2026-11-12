@@ -1,15 +1,15 @@
 import { useCallback, useEffect, useState } from 'react';
 import { StyleSheet, View } from 'react-native';
 import { router, Stack, useLocalSearchParams } from 'expo-router';
-import * as WebBrowser from 'expo-web-browser';
 import { useVideoPlayer, VideoView } from 'expo-video';
 import { formatDuration, formatToman, toPersianDigits } from '@avajeh/shared';
 import { api, ApiError, publicApi } from '@/lib/api';
 import { useAuth } from '@/lib/auth';
-import { API_ORIGIN, canLinkToWebPurchase, WEB_URL } from '@/lib/config';
+import { API_ORIGIN, STORE } from '@/lib/config';
+import { buyBookFromStore, usesStoreBilling } from '@/lib/purchase';
 import type { Access, PublicBook } from '@/lib/types';
 import { BookCover } from '@/components/BookCover';
-import { Badge, Btn, Card, ErrorBox, H, Loading, Row, Screen, Txt } from '@/components/ui';
+import { Badge, Btn, Card, ErrorBox, H, InfoBox, Loading, Row, Screen, Txt } from '@/components/ui';
 import { C } from '@/lib/theme';
 
 function Preview({ uri, video }: { uri: string; video: boolean }) {
@@ -30,7 +30,8 @@ export default function BookScreen() {
   const [book, setBook] = useState<PublicBook | null>(null);
   const [access, setAccess] = useState<Access | null>(null);
   const [err, setErr] = useState<string | null>(null);
-  const [busy, setBusy] = useState(false);
+  const [busy, setBusy] = useState<string | null>(null);
+  const [info, setInfo] = useState<string | null>(null);
   useEffect(() => { publicApi<PublicBook>(`/books/${encodeURIComponent(slug)}`).then(setBook).catch((e) => setErr(e.message)); }, [slug]);
   const loadAccess = useCallback(() => { if (me && book) api<Access>(`/me/access/${book.id}`).then(setAccess).catch(() => setAccess(null)); }, [me, book]);
   useEffect(loadAccess, [loadAccess]);
@@ -40,10 +41,28 @@ export default function BookScreen() {
   const base = `${API_ORIGIN}/api/v1/books/${encodeURIComponent(book.slug)}/preview`;
   const owned = access?.effective;
   async function redeem() {
-    setBusy(true); setErr(null);
+    setBusy('redeem'); setErr(null);
     try { await api(`/subscriptions/redeem/${book!.id}`, { method: 'POST' }); loadAccess(); router.push('/library'); }
-    catch (e) { setErr(e instanceof ApiError ? e.message : 'خطا'); } finally { setBusy(false); }
+    catch (e) { setErr(e instanceof ApiError ? e.message : 'خطا'); } finally { setBusy(null); }
   }
+  /** نسخه‌ی مستقیم: به سبد و پرداخت زرین‌پال؛ نسخه‌ی فروشگاهی: پنجره‌ی پرداخت بازار/مایکت */
+  async function buy(pkg: 'audio' | 'bundle') {
+    if (!me) { router.push('/login'); return; }
+    setBusy(pkg); setErr(null); setInfo(null);
+    try {
+      if (usesStoreBilling) {
+        const r = await buyBookFromStore({ bookId: book!.id, package: pkg });
+        if (r.status === 'paid') { loadAccess(); router.push({ pathname: '/checkout/result', params: { order: r.orderId } }); }
+        else if (r.status === 'pending') setInfo(r.message);
+      } else {
+        await api(`/cart/items/${book!.id}`, { method: 'PUT', body: JSON.stringify({ package: pkg }) });
+        router.push('/cart');
+      }
+    } catch (e) { setErr(e instanceof ApiError ? e.message : 'خرید انجام نشد؛ دوباره تلاش کنید'); }
+    finally { setBusy(null); }
+  }
+  const storeName = STORE === 'bazaar' ? 'بازار' : 'مایکت';
+  const buyTitle = (price: number) => `${usesStoreBilling ? 'خرید' : 'افزودن به سبد'} · ${formatToman(price)} تومان`;
   return (
     <Screen>
       <Stack.Screen options={{ title: book.title }} />
@@ -68,20 +87,27 @@ export default function BookScreen() {
           <Badge tone="ok" text="در کتابخانه‌ی شماست" />
           <Btn title="رفتن به کتابخانه" onPress={() => router.push('/library')} />
         </>) : (<>
-          <Txt weight="bold">قیمت بسته‌ها</Txt>
-          <Row style={{ justifyContent: 'space-between' }}><Txt>فقط صوتی</Txt><Txt weight="bold">{formatToman(book.finalPriceAudio)} تومان</Txt></Row>
-          {book.finalPriceBundle != null && <Row style={{ justifyContent: 'space-between' }}><Txt>صوتی + تصویری</Txt><Txt weight="bold">{formatToman(book.finalPriceBundle)} تومان</Txt></Row>}
-          {canLinkToWebPurchase ? (<>
-            <Btn title="خرید در وب‌سایت آواژه" onPress={() => WebBrowser.openBrowserAsync(`${WEB_URL}/books/${encodeURIComponent(book.slug)}`)} />
-            <Txt small muted>پرداخت در مرورگر امن انجام می‌شود؛ پس از پرداخت، کتاب در کتابخانه‌ی اپ ظاهر می‌شود.</Txt>
-          </>) : <Txt small muted>این کتاب هنوز در کتابخانه‌ی شما نیست.</Txt>}
+          <Txt weight="bold">خرید این کتاب</Txt>
+          {access?.purchase === 'audio' ? (access.canUpgrade && access.upgradePrice != null && (<>
+            <Txt small muted>نسخه‌ی صوتی را دارید؛ ویدیو را با پرداخت مابه‌التفاوت اضافه کنید.</Txt>
+            <Btn kind="teal" title={`ارتقا به صوتی + تصویری · ${formatToman(access.upgradePrice)} تومان`} busy={busy === 'bundle'} disabled={!!busy} onPress={() => buy('bundle')} />
+          </>)) : (<>
+            <Txt small>فقط صوتی</Txt>
+            <Btn kind="outline" title={buyTitle(book.finalPriceAudio)} busy={busy === 'audio'} disabled={!!busy} onPress={() => buy('audio')} />
+            {book.finalPriceBundle != null && (<>
+              <Txt small>صوتی + تصویری</Txt>
+              <Btn title={buyTitle(book.finalPriceBundle)} busy={busy === 'bundle'} disabled={!!busy} onPress={() => buy('bundle')} />
+            </>)}
+          </>)}
+          {info && <InfoBox text={info} />}
+          <Txt small muted>{usesStoreBilling ? `پرداخت با حساب ${storeName} انجام می‌شود.` : 'پرداخت با درگاه امن زرین‌پال داخل اپ.'}</Txt>
         </>)}
       </Card>
       {access?.subscription && owned !== 'bundle' && (
         <Card style={{ backgroundColor: C.coralSoft, borderColor: C.coralSoft }}>
           <Txt weight="bold" style={{ color: C.coralDark }}>عضو آواژه هستید</Txt>
           <Txt small style={{ color: C.coralDark }}>باقی‌مانده‌ی این ماه: {toPersianDigits(access.subscription.remaining)} از {toPersianDigits(access.subscription.quota)}</Txt>
-          <Btn kind="coral" title={access.canRedeem ? 'دریافت با اشتراک' : 'سهمیه‌ی این ماه تمام شده'} disabled={!access.canRedeem} busy={busy} onPress={redeem} />
+          <Btn kind="coral" title={access.canRedeem ? 'دریافت با اشتراک' : 'سهمیه‌ی این ماه تمام شده'} disabled={!access.canRedeem} busy={busy === 'redeem'} onPress={redeem} />
         </Card>
       )}
       {!me && <Btn kind="ghost" title="برای دریافت با اشتراک وارد شوید" onPress={() => router.push('/login')} />}

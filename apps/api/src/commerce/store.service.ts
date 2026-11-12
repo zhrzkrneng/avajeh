@@ -71,7 +71,8 @@ export class StoreBillingService {
     if (!row || row.o.channel !== b.store) throw new NotFoundException({ message: 'سفارش پیدا نشد' });
     const seen = await this.checkout.storePurchaseByToken(b.store, b.purchaseToken);
     if (seen) {
-      if (seen.orderId === b.orderId && row.o.status === 'paid') return { status: 'paid' as const, orderId: b.orderId, consume: true };
+      // توکن قبلاً ثبت و تحویل شده: مصرف آن در فروشگاه بی‌خطر است. فقط برای همان کاربر.
+      if (seen.userId === userId) return { status: 'paid' as const, orderId: seen.orderId, consume: true };
       throw new ConflictException({ message: 'این خرید قبلاً برای سفارش دیگری ثبت شده است' });
     }
     if (row.o.status !== 'pending' || row.p.status !== 'initiated') throw new ConflictException({ message: 'این سفارش دیگر قابل پرداخت نیست' });
@@ -90,7 +91,7 @@ export class StoreBillingService {
     if (!done) {
       // درخواست هم‌زمان دیگری همین خرید را ثبت کرد
       const again = await this.checkout.storePurchaseByToken(b.store, b.purchaseToken);
-      if (again?.orderId === b.orderId) return { status: 'paid' as const, orderId: b.orderId, consume: true };
+      if (again?.userId === userId) return { status: 'paid' as const, orderId: b.orderId, consume: true };
       throw new ConflictException({ message: 'این خرید قبلاً ثبت شده است' });
     }
     return { status: 'paid' as const, orderId: b.orderId, consume: true };

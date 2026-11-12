@@ -94,8 +94,15 @@ describe('خرید داخل اپ: زرین‌پال (نسخه‌ی مستقیم)
     // همان توکن برای سفارش تازه: رد
     const o2 = await A(http().post('/api/v1/store/orders'), user).send({ store: 'bazaar', bookId: book, package: 'bundle' }).expect(201);
     expect(o2.body).toMatchObject({ sku: 'book_50000', price: 50000 }); // ارتقا با مابه‌التفاوت
-    const re = await A(http().post('/api/v1/store/verify'), user).send({ store: 'bazaar', orderId: o2.body.orderId, sku: 'book_50000', purchaseToken: 'tok-good' }).expect(409);
-    expect(re.body.message).toBe('این خرید قبلاً برای سفارش دیگری ثبت شده است');
+    // همان توکن (قبلاً تحویل‌شده) با سفارش دیگر: تحویل دوباره نمی‌شود؛ پاسخ به سفارش اصلی اشاره می‌کند تا اپ مصرفش کند
+    const re = await A(http().post('/api/v1/store/verify'), user).send({ store: 'bazaar', orderId: o2.body.orderId, sku: 'book_50000', purchaseToken: 'tok-good' }).expect(200);
+    expect(re.body.orderId).toBe(o.body.orderId);
+    expect((await A(http().get(`/api/v1/me/orders/${o2.body.orderId}`), user)).body.status).toBe('pending');
+    expect((await A(http().get('/api/v1/me/library'), user)).body[0].package).toBe('audio');
+    // کاربر دیگری توکن را بفرستد: رد
+    const o3 = await A(http().post('/api/v1/store/orders'), other).send({ store: 'bazaar', bookId: book, package: 'bundle' }).expect(201);
+    const steal = await A(http().post('/api/v1/store/verify'), other).send({ store: 'bazaar', orderId: o3.body.orderId, sku: o3.body.sku, purchaseToken: 'tok-good' }).expect(409);
+    expect(steal.body.message).toBe('این خرید قبلاً برای سفارش دیگری ثبت شده است');
     // خرید دوباره‌ی همان بسته: رد
     await A(http().post('/api/v1/store/orders'), user).send({ store: 'bazaar', bookId: book, package: 'audio' }).expect(409);
   });

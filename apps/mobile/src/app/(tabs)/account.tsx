@@ -1,8 +1,7 @@
 import { router } from 'expo-router';
-import * as WebBrowser from 'expo-web-browser';
 import { toPersianDigits } from '@avajeh/shared';
 import { useAuth } from '@/lib/auth';
-import { canLinkToWebPurchase, WEB_URL } from '@/lib/config';
+import { usesStoreBilling } from '@/lib/purchase';
 import { Btn, Card, H, Screen, Txt } from '@/components/ui';
 
 export default function Account() {
@@ -12,7 +11,8 @@ export default function Account() {
       <H size={28}>حساب کاربری</H>
       {me ? (<>
         <Card><Txt weight="bold">{me.name ?? 'کاربر آواژه'}</Txt><Txt muted>{toPersianDigits(me.mobile)}</Txt></Card>
-        {canLinkToWebPurchase && <Btn kind="outline" title="خرید اشتراک و سفارش‌ها (در وب‌سایت)" onPress={() => WebBrowser.openBrowserAsync(`${WEB_URL}/subscription`)} />}
+        <Btn kind="outline" title="اشتراک آواژه" onPress={() => router.push('/subscription')} />
+        {!usesStoreBilling && <Btn kind="outline" title="سبد خرید" onPress={() => router.push('/cart')} />}
         <Btn kind="ghost" title="دانلودها و دستگاه‌ها" onPress={() => router.push('/library')} />
         <Btn kind="danger" title="خروج از حساب" onPress={logout} />
       </>) : (<>
