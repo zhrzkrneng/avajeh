@@ -1,0 +1,75 @@
+# آزمون خودکار آواژه روی هر push و pull request.
+# هزینه: برای مخزن خصوصی از دقیقه‌های رایگان ماهانه‌ی GitHub Actions کم می‌شود؛ ساخت ایمیج‌های Docker (سنگین‌تر)
+# فقط با اجرای دستی (workflow_dispatch) انجام می‌شود.
+name: CI
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+    inputs:
+      docker:
+        description: 'ساخت ایمیج‌های Docker هم انجام شود؟'
+        type: boolean
+        default: false
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  api-web:
+    name: سرور و وب‌سایت
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    services:
+      postgres:
+        image: postgres:16-alpine
+        env: { POSTGRES_USER: avajeh, POSTGRES_PASSWORD: avajeh, POSTGRES_DB: avajeh_test }
+        ports: [ "5432:5432" ]
+        options: >-
+          --health-cmd "pg_isready -U avajeh" --health-interval 5s --health-timeout 5s --health-retries 20
+    env:
+      TEST_DATABASE_URL: postgres://avajeh:avajeh@localhost:5432/avajeh_test
+      NEXT_PUBLIC_API_URL: https://example.ir/api/v1
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22, cache: npm }
+      - name: نصب ffmpeg
+        run: sudo apt-get update && sudo apt-get install -y --no-install-recommends ffmpeg
+      - run: npm ci
+      - name: ساخت کتابخانه‌ی مشترک
+        run: npm run build -w @avajeh/shared
+      - name: بررسی نوع‌ها
+        run: npm run typecheck
+      - name: تست‌های کتابخانه‌ی مشترک و سرور (با PostgreSQL واقعی)
+        run: npm test
+      - name: ساخت وب‌سایت
+        run: npm run build -w @avajeh/web
+
+  mobile:
+    name: اپ موبایل
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    defaults:
+      run: { working-directory: apps/mobile }
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22, cache: npm, cache-dependency-path: apps/mobile/package-lock.json }
+      - run: npm ci
+      - run: npx tsc --noEmit
+      - run: npx jest
+
+  docker:
+    name: ساخت ایمیج‌های Docker
+    if: github.event_name == 'workflow_dispatch' && inputs.docker
+    runs-on: ubuntu-24.04
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+      - name: ساخت API و وب
+        run: |
+          docker build -f deploy/Dockerfile.api -t avajeh-api .
+          docker build -f deploy/Dockerfile.web --build-arg NEXT_PUBLIC_API_URL=https://example.ir/api/v1 -t avajeh-web .

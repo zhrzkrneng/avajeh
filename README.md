@@ -52,3 +52,6 @@ npm run start -w @avajeh/web
 ```bash
 npm test
 ```
+
+## استقرار روی سرور
+راهنمای کامل فارسی: [`docs/deploy/README.md`](docs/deploy/README.md) (Docker، HTTPS، پشتیبان‌گیری، به‌روزرسانی، عیب‌یابی).

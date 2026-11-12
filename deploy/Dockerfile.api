@@ -1,0 +1,38 @@
+# ایمیج API آواژه (NestJS + ffmpeg). از ریشه‌ی مخزن ساخته می‌شود:
+#   docker compose -f deploy/docker-compose.yml build
+# اگر Docker Hub از سرور در دسترس نیست، در daemon.json یک registry-mirror تنظیم کنید (docs/deploy/README.md).
+ARG NODE_IMAGE=node:22-bookworm-slim
+
+FROM ${NODE_IMAGE} AS build
+ARG NPM_REGISTRY=https://registry.npmjs.org/
+WORKDIR /app
+COPY package.json package-lock.json tsconfig.base.json ./
+COPY packages/shared/package.json packages/shared/
+COPY apps/api/package.json apps/api/
+COPY apps/web/package.json apps/web/
+RUN npm config set registry "$NPM_REGISTRY" && npm ci -w @avajeh/shared -w @avajeh/api --include-workspace-root=false --no-audit --no-fund
+COPY packages/shared packages/shared
+COPY apps/api apps/api
+RUN npm run build -w @avajeh/shared && npm run build -w @avajeh/api \
+ && npm prune --omit=dev -w @avajeh/shared -w @avajeh/api --include-workspace-root=false
+
+FROM ${NODE_IMAGE}
+# ffmpeg برای تبدیل به HLS رمزگذاری‌شده و ffprobe برای بررسی فایل‌ها.
+# اگر ایمیج پایه (NODE_IMAGE) خودش ffmpeg دارد، نصب دوباره انجام نمی‌شود (برای سرورهایی که مخزن دبیان در دسترس ندارند).
+RUN command -v ffmpeg >/dev/null && command -v ffprobe >/dev/null || (apt-get update && apt-get install -y --no-install-recommends ffmpeg ca-certificates && rm -rf /var/lib/apt/lists/*)
+ENV NODE_ENV=production
+WORKDIR /app
+COPY --from=build /app/node_modules node_modules
+COPY --from=build /app/packages/shared/package.json packages/shared/package.json
+COPY --from=build /app/packages/shared/dist packages/shared/dist
+COPY --from=build /app/apps/api/package.json apps/api/package.json
+COPY --from=build /app/apps/api/dist apps/api/dist
+COPY --from=build /app/apps/api/drizzle apps/api/drizzle
+RUN mkdir -p /data/storage && chown -R node:node /data
+USER node
+WORKDIR /app/apps/api
+ENV STORAGE_DIR=/data/storage API_PORT=4000
+EXPOSE 4000
+HEALTHCHECK --interval=30s --timeout=5s --start-period=30s --retries=3 CMD node -e "fetch('http://127.0.0.1:4000/api/v1/health').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))"
+# مهاجرت پایگاه داده پیش از هر اجرا (تکراری بی‌خطر است)
+CMD ["sh", "-c", "node dist/db/migrate.js && exec node dist/main.js"]

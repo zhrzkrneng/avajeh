@@ -1,0 +1,29 @@
+# یک دامنه برای سایت و API: https://SITE_DOMAIN و https://SITE_DOMAIN/api/v1
+# CADDY_TLS یکی از این‌هاست (در deploy/.env):
+#   ایمیل شما            ← گواهی خودکار Let's Encrypt (اگر برای دامنه/سرور شما صادر شود)
+#   /certs/cert.pem /certs/key.pem ← گواهی خریداری‌شده که در deploy/certs گذاشته‌اید
+#   internal             ← گواهی خودامضا، فقط برای آزمایش
+{$SITE_DOMAIN} {
+	tls {$CADDY_TLS}
+	encode zstd gzip
+
+	header {
+		Strict-Transport-Security "max-age=31536000"
+		X-Content-Type-Options "nosniff"
+		Referrer-Policy "strict-origin-when-cross-origin"
+		X-Frame-Options "SAMEORIGIN"
+		-Server
+	}
+
+	handle /api/* {
+		reverse_proxy api:4000
+	}
+	handle {
+		reverse_proxy web:3000
+	}
+}
+
+www.{$SITE_DOMAIN} {
+	tls {$CADDY_TLS}
+	redir https://{$SITE_DOMAIN}{uri} permanent
+}

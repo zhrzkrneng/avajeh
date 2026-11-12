@@ -1,0 +1,13 @@
+**/node_modules
+**/dist
+**/.next
+apps/mobile
+apps/api/storage
+design
+docs
+.git
+.env
+.env.*
+**/*.log
+**/*.tsbuildinfo
+deploy/backups

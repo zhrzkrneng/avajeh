@@ -118,19 +118,22 @@ export class MediaProcessorService implements OnApplicationBootstrap {
       const dirName = `${mediaId}-${randomUUID().slice(0, 8)}`;
       const dir = this.storage.hlsPath(dirName);
       await fs.mkdir(dir, { recursive: true });
+      const probeSrc = await probeMedia(src);
+      // اگر ffprobe روی سرور کار نکند (نصب نشده یا اجازه‌ی اجرا ندارد)، با پیام روشن متوقف می‌شویم
+      if (probeSrc.durationSeconds == null) throw new Error('ffprobe نتوانست فایل را بخواند؛ نصب ffmpeg/ffprobe و اجازه‌ی اجرای آن‌ها را روی سرور بررسی کنید');
       const key = randomBytes(16);
       const keyFile = path.join(this.storage.tmpDir, `${randomUUID()}.key`);
       const infoFile = `${keyFile}info`;
       await fs.writeFile(keyFile, key, { mode: 0o600 });
       await fs.writeFile(infoFile, `${KEY_URI_PLACEHOLDER}\n${keyFile}\n${randomBytes(16).toString('hex')}\n`, { mode: 0o600 });
-      const probeSrc = await probeMedia(src);
       try {
         if (isVideo) {
           // چند کیفیت (ABR): فقط کیفیت‌هایی که از منبع بزرگ‌تر نیستند؛ همه با همان کلید رمز می‌شوند
           const ladder = videoLadder(probeSrc.height);
           await Promise.all(ladder.map((_, i) => fs.mkdir(path.join(dir, `v${i}`), { recursive: true })));
           const split = `[0:v]split=${ladder.length}${ladder.map((_, i) => `[s${i}]`).join('')};` + ladder.map((r, i) => `[s${i}]scale=-2:${r.height}[o${i}]`).join(';');
-          const maps = ladder.flatMap((_, i) => ['-map', `[o${i}]`, '-map', 'a:0?']);
+          // صدا فقط وقتی نگاشت می‌شود که probe آن را دیده باشد؛ وگرنه var_stream_map با نگاشت‌ها نمی‌خواند و ffmpeg خطای مبهم می‌دهد
+          const maps = ladder.flatMap((_, i) => ['-map', `[o${i}]`, ...(probeSrc.hasAudio ? ['-map', '0:a:0'] : [])]);
           const rates = ladder.flatMap((r, i) => [`-b:v:${i}`, r.bitrate, `-maxrate:v:${i}`, r.maxrate, `-bufsize:v:${i}`, r.bufsize]);
           await run(['-i', src, '-filter_complex', split, ...maps, '-c:v', 'libx264', '-preset', 'veryfast', '-g', '48', '-sc_threshold', '0', ...rates, '-c:a', 'aac', '-b:a', '128k', '-ac', '2',
             '-f', 'hls', '-hls_time', '6', '-hls_playlist_type', 'vod', '-hls_key_info_file', infoFile,
