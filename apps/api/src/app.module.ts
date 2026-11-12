@@ -5,6 +5,7 @@ import { DB, PG_POOL, createDb, createPool } from './db/database';
 import { AuthModule } from './auth/auth.module';
 import { HealthController } from './health/health.controller';
 import { PlansController } from './plans/plans.controller';
+import { CatalogModule } from './catalog/catalog.module';
 
 @Global()
 @Module({
@@ -21,7 +22,7 @@ class CoreModule implements OnApplicationShutdown {
 }
 
 @Module({
-  imports: [CoreModule, AuthModule],
+  imports: [CoreModule, AuthModule, CatalogModule],
   controllers: [HealthController, PlansController],
 })
 export class AppModule {}

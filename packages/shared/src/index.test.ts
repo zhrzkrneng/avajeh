@@ -25,3 +25,11 @@ test('نرمال‌سازی موبایل', () => {
   assert.equal(normalizeIranMobile('08123456789'), null);
   assert.equal(normalizeIranMobile('abc'), null);
 });
+
+import { applyDiscount } from './index';
+test('اعمال تخفیف', () => {
+  assert.equal(applyDiscount(150000, 20), 120000);
+  assert.equal(applyDiscount(99999, 0), 99999);
+  assert.equal(applyDiscount(100000, 100), 0);
+  assert.equal(applyDiscount(100000, 150), 0);
+});

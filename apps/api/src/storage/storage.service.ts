@@ -1,0 +1,55 @@
+import { Inject, Injectable, OnModuleInit } from '@nestjs/common';
+import { promises as fs } from 'node:fs';
+import { randomUUID } from 'node:crypto';
+import path from 'node:path';
+import { ENV, Env } from '../config/env';
+
+/**
+ * ساختار پوشه‌ها:
+ *   public/covers   ← جلدها؛ عمومی سرو می‌شود
+ *   private/raw     ← فایل خام صوت و ویدیو؛ هرگز مستقیم سرو نمی‌شود
+ *   private/tmp     ← بارگذاری‌های در حال بررسی
+ */
+@Injectable()
+export class StorageService implements OnModuleInit {
+  readonly root: string;
+  constructor(@Inject(ENV) env: Env) {
+    this.root = path.resolve(env.STORAGE_DIR);
+  }
+
+  get coversDir() { return path.join(this.root, 'public', 'covers'); }
+  get rawDir() { return path.join(this.root, 'private', 'raw'); }
+  get tmpDir() { return path.join(this.root, 'private', 'tmp'); }
+
+  async onModuleInit() {
+    await Promise.all([this.coversDir, this.rawDir, this.tmpDir].map((d) => fs.mkdir(d, { recursive: true })));
+  }
+
+  async readHeader(file: string, bytes = 32): Promise<Buffer> {
+    const fh = await fs.open(file, 'r');
+    try {
+      const buf = Buffer.alloc(bytes);
+      const { bytesRead } = await fh.read(buf, 0, bytes, 0);
+      return buf.subarray(0, bytesRead);
+    } finally { await fh.close(); }
+  }
+
+  async saveCover(buffer: Buffer, ext: string): Promise<string> {
+    const name = `${randomUUID()}.${ext}`;
+    await fs.writeFile(path.join(this.coversDir, name), buffer);
+    return name;
+  }
+
+  /** انتقال فایل بررسی‌شده از tmp به private/raw و برگرداندن نام نسبی. */
+  async commitRaw(tmpFile: string, ext: string): Promise<string> {
+    const name = `${randomUUID()}.${ext}`;
+    await fs.rename(tmpFile, path.join(this.rawDir, name));
+    return name;
+  }
+
+  rawPath(name: string) { return path.join(this.rawDir, path.basename(name)); }
+
+  async removeCover(name: string | null | undefined) { if (name) await fs.rm(path.join(this.coversDir, path.basename(name)), { force: true }); }
+  async removeRaw(name: string | null | undefined) { if (name) await fs.rm(this.rawPath(name), { force: true }); }
+  async removeTmp(file: string | undefined) { if (file) await fs.rm(file, { force: true }); }
+}

@@ -45,3 +45,9 @@ export const DEFAULT_SUBSCRIPTION_PLANS = [
   { code: 'semiannual', title: '۶ ماهه', months: 6, price: 1_500_000, monthlyQuota: 20 },
   { code: 'annual', title: 'یک‌ساله', months: 12, price: 2_000_000, monthlyQuota: 20 },
 ] as const;
+
+/** قیمت پس از تخفیف درصدی، گرد به نزدیک‌ترین تومان. */
+export function applyDiscount(price: number, percent: number): number {
+  const p = Math.min(Math.max(percent, 0), 100);
+  return Math.round((price * (100 - p)) / 100);
+}

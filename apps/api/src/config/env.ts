@@ -9,6 +9,10 @@ const schema = z.object({
   OTP_SECRET: z.string().min(16, 'OTP_SECRET باید دست‌کم ۱۶ نویسه باشد'),
   SMS_PROVIDER: z.enum(['console']).default('console'),
   WEB_ORIGIN: z.string().default('http://localhost:3000'),
+  /** پوشه‌ی ذخیره‌ی فایل‌ها؛ زیرپوشه‌ی private هرگز مستقیم سرو نمی‌شود */
+  STORAGE_DIR: z.string().default('storage'),
+  MAX_MEDIA_MB: z.coerce.number().int().positive().default(2048),
+  MAX_COVER_MB: z.coerce.number().int().positive().default(5),
 });
 
 export type Env = z.infer<typeof schema>;
