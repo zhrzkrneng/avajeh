@@ -37,6 +37,16 @@ const schema = z.object({
   /** مایکت: توکن دسترسی از پنل توسعه‌دهنده (هدر X-Access-Token) */
   MYKET_ACCESS_TOKEN: z.string().optional(),
   MYKET_API_BASE: z.string().url().default('https://developer.myket.ir'),
+  /** تعداد پروکسی‌های جلوی API (Caddy = 1) تا IP واقعی کاربر از X-Forwarded-For خوانده شود؛ بدون پروکسی 0 */
+  TRUST_PROXY: z.coerce.number().int().min(0).max(5).default(0),
+  /** محدودیت درخواست هر IP به API در دقیقه (پخش و دانلود تکه‌ها شمرده نمی‌شوند) */
+  RATE_LIMIT_API_PER_MIN: z.coerce.number().int().positive().default(600),
+  /** کد پیامکی: سقف هر IP در ۱۰ دقیقه و در روز، سقف تلاش ورود هر IP در ۱۰ دقیقه */
+  OTP_IP_PER_10MIN: z.coerce.number().int().positive().default(10),
+  OTP_IP_PER_DAY: z.coerce.number().int().positive().default(30),
+  OTP_VERIFY_IP_PER_10MIN: z.coerce.number().int().positive().default(30),
+  /** سقف کل پیامک‌های ورود در ساعت برای همه‌ی کاربران؛ ترمز اضطراری هزینه‌ی پیامک */
+  OTP_GLOBAL_PER_HOUR: z.coerce.number().int().positive().default(300),
   /** رمزگذاری کلیدهای فایل‌ها در پایگاه داده؛ اگر گم شود فایل‌های پردازش‌شده دیگر پخش نمی‌شوند */
   MEDIA_KEY_SECRET: z.string().min(32, 'MEDIA_KEY_SECRET باید دست‌کم ۳۲ نویسه باشد'),
   /** عمر لینک پخش (ثانیه) */

@@ -9,4 +9,6 @@ Object.assign(process.env, {
   MEDIA_KEY_SECRET: 'test-media-key-secret-0123456789abcdef',
   STORAGE_DIR: path.join(os.tmpdir(), `avajeh-test-storage-${process.pid}`),
   MAX_COVER_MB: '1',
+  // تست‌ها از یک IP ورودهای زیادی انجام می‌دهند؛ سقف‌ها در security.spec.ts جداگانه آزموده می‌شوند
+  RATE_LIMIT_API_PER_MIN: '100000', OTP_IP_PER_10MIN: '100000', OTP_IP_PER_DAY: '100000', OTP_VERIFY_IP_PER_10MIN: '100000', OTP_GLOBAL_PER_HOUR: '100000',
 });

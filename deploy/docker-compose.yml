@@ -38,6 +38,8 @@ services:
       NODE_ENV: production
       DATABASE_URL: postgres://avajeh:${POSTGRES_PASSWORD}@db:5432/avajeh
       STORAGE_DIR: /data/storage
+      # یک پروکسی (Caddy) جلوی API است؛ برای محدودیت درخواست بر اساس IP واقعی کاربر
+      TRUST_PROXY: "1"
       API_PUBLIC_URL: https://${SITE_DOMAIN:?SITE_DOMAIN را در deploy/.env بگذارید}
       WEB_ORIGIN: https://${SITE_DOMAIN}
     volumes: [ "storage:/data/storage" ]
