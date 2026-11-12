@@ -1,0 +1,31 @@
+import type { Metadata, Viewport } from 'next';
+import '@fontsource/vazirmatn/arabic-400.css';
+import '@fontsource/vazirmatn/arabic-500.css';
+import '@fontsource/vazirmatn/arabic-700.css';
+import '@fontsource/vazirmatn/latin-400.css';
+import '@fontsource/lalezar/arabic-400.css';
+import './globals.css';
+import { AuthProvider } from '@/lib/auth';
+import { Header } from '@/components/Header';
+import { Footer } from '@/components/Footer';
+
+export const metadata: Metadata = {
+  title: { default: 'آواژه — فروشگاه کتاب صوتی', template: '%s | آواژه' },
+  description: 'کتاب صوتی و ویدیویی فارسی؛ خرید تکی یا عضویت ماهانه با ۲۰ کتاب در ماه.',
+};
+
+export const viewport: Viewport = { themeColor: '#7C3AED', width: 'device-width', initialScale: 1 };
+
+export default function RootLayout({ children }: { children: React.ReactNode }) {
+  return (
+    <html lang="fa" dir="rtl">
+      <body>
+        <AuthProvider>
+          <Header />
+          <main>{children}</main>
+          <Footer />
+        </AuthProvider>
+      </body>
+    </html>
+  );
+}
