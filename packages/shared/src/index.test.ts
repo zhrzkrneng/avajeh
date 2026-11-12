@@ -45,3 +45,11 @@ test('مدت و حجم', () => {
   assert.equal(formatSize(1.2 * 1024 ** 3), '۱٫۲ گیگابایت');
   assert.equal(formatSize(12348), '۱۲ کیلوبایت');
 });
+
+import { addMonths } from './index';
+test('افزودن ماه', () => {
+  assert.equal(addMonths(new Date('2026-01-31T10:00:00Z'), 1).toISOString(), '2026-02-28T10:00:00.000Z');
+  assert.equal(addMonths(new Date('2028-01-31T00:00:00Z'), 1).toISOString(), '2028-02-29T00:00:00.000Z');
+  assert.equal(addMonths(new Date('2026-11-12T08:00:00Z'), 12).toISOString(), '2027-11-12T08:00:00.000Z');
+  assert.equal(addMonths(new Date('2026-08-31T00:00:00Z'), 6).toISOString(), '2027-02-28T00:00:00.000Z');
+});

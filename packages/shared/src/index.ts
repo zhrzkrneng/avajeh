@@ -71,3 +71,14 @@ export function formatSize(bytes: number | null | undefined): string {
   if (mb < 1024) return `${toPersianDigits(Math.round(mb))} مگابایت`;
   return `${toPersianDigits((mb / 1024).toFixed(1)).replace('.', '٫')} گیگابایت`;
 }
+
+/** افزودن ماه تقویمی (میلادی، UTC)؛ اگر روز در ماه مقصد نباشد به آخرین روز آن ماه می‌رود (۳۱ ژانویه + ۱ ماه = ۲۸/۲۹ فوریه). */
+export function addMonths(date: Date, months: number): Date {
+  const d = new Date(date.getTime());
+  const day = d.getUTCDate();
+  d.setUTCDate(1);
+  d.setUTCMonth(d.getUTCMonth() + months);
+  const last = new Date(Date.UTC(d.getUTCFullYear(), d.getUTCMonth() + 1, 0)).getUTCDate();
+  d.setUTCDate(Math.min(day, last));
+  return d;
+}
