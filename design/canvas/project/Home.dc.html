@@ -54,7 +54,7 @@ a{color:#4338CA}a:hover{color:#312E81}
 <div style="flex: 1 1 300px; display: flex; flex-direction: column; gap: 14px">
 <span style="align-self: flex-start; background: #F59E0B; color: #18181B; font-size: 13px; font-weight: 700; padding: 5px 12px; border-radius: 999px">ویژه‌ی این هفته</span>
 <h1 style="margin: 0; font-size: 38px; font-weight: 800; line-height: 1.5">بشنو، هر جا که هستی</h1>
-<p style="margin: 0; font-size: 16px; line-height: 2; color: #E0E7FF">هزاران کتاب صوتی با صدای گویندگان حرفه‌ای. اولین فصل هر کتاب را رایگان گوش کن.</p>
+<p style="margin: 0; font-size: 16px; line-height: 2; color: #E0E7FF">هزاران کتاب صوتی با صدای گویندگان حرفه‌ای. هر کتاب در دو بسته: فقط صوتی، یا صوتی همراه ویدیو.</p>
 <div style="display: flex; flex-wrap: wrap; gap: 12px; margin-top: 6px">
 <a href="Book.dc.html" style="height: 48px; padding: 0 24px; display: flex; align-items: center; border-radius: 12px; background: #FFFFFF; color: #1E1B4B; text-decoration: none; font-weight: 700">مشاهده‌ی کتاب</a>
 <a href="#" style="height: 48px; padding: 0 20px; display: flex; align-items: center; gap: 8px; border-radius: 12px; border: 1.5px solid #A5B4FC; color: #FFFFFF; text-decoration: none; font-weight: 500"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="#FFFFFF"><path d="M8 5v14l11-7z"></path></svg>شنیدن نمونه</a>
@@ -64,7 +64,7 @@ a{color:#4338CA}a:hover{color:#312E81}
 </div>
 <div style="flex: 1 1 300px; display: flex; flex-direction: column; gap: 20px">
 <a href="#" style="flex: 1; min-height: 150px; border-radius: 24px; background: #FEF3C7; color: #78350F; padding: 24px; text-decoration: none; display: flex; flex-direction: column; justify-content: center; gap: 6px"><strong style="font-size: 22px">اشتراک ماهانه</strong><span style="font-size: 14px; line-height: 1.9">گوش دادن نامحدود به کتاب‌های منتخب</span></a>
-<a href="#" style="flex: 1; min-height: 150px; border-radius: 24px; background: #DCFCE7; color: #14532D; padding: 24px; text-decoration: none; display: flex; flex-direction: column; justify-content: center; gap: 6px"><strong style="font-size: 22px">کتاب‌های رایگان</strong><span style="font-size: 14px; line-height: 1.9">برای شروع، بدون پرداخت</span></a>
+<a href="#" style="flex: 1; min-height: 150px; border-radius: 24px; background: #DCFCE7; color: #14532D; padding: 24px; text-decoration: none; display: flex; flex-direction: column; justify-content: center; gap: 6px"><strong style="font-size: 22px">بسته‌ی صوتی + تصویری</strong><span style="font-size: 14px; line-height: 1.9">کتاب‌هایی که ویدیو هم دارند</span></a>
 </div>
 </section>
 
@@ -80,7 +80,7 @@ a{color:#4338CA}a:hover{color:#312E81}
 <strong style="font-size: 15px">{{b.title}}</strong>
 <span style="font-size: 13px; color: #52525B">گوینده: {{b.narrator}}</span>
 <span style="font-size: 13px; color: #52525B">{{b.time}}</span>
-<strong style="font-size: 15px">{{b.price}} <span style="font-size: 12px; font-weight: 500">تومان</span></strong>
+<strong style="font-size: 15px">از {{b.price}} <span style="font-size: 12px; font-weight: 500">تومان</span></strong>
 </a>
 </sc-for>
 </div>
@@ -106,7 +106,7 @@ a{color:#4338CA}a:hover{color:#312E81}
 <div style="aspect-ratio: 1 / 1; border-radius: 14px; background: {{b.color}}; padding: 14px; box-sizing: border-box; display: flex; align-items: flex-end; color: #FFFFFF"><strong style="font-size: 17px">{{b.title}}</strong></div>
 <strong style="font-size: 15px">{{b.title}}</strong>
 <span style="font-size: 13px; color: #52525B">گوینده: {{b.narrator}}</span>
-<strong style="font-size: 15px">{{b.price}} <span style="font-size: 12px; font-weight: 500">تومان</span></strong>
+<strong style="font-size: 15px">از {{b.price}} <span style="font-size: 12px; font-weight: 500">تومان</span></strong>
 </a>
 </sc-for>
 </div>
@@ -114,8 +114,8 @@ a{color:#4338CA}a:hover{color:#312E81}
 
 <section style="display: flex; flex-wrap: wrap; gap: 16px">
 <div style="flex: 1 1 260px; background: #FFFFFF; border: 1px solid #E4E4E7; border-radius: 18px; padding: 22px; display: flex; flex-direction: column; gap: 6px"><strong style="font-size: 17px">پرداخت امن</strong><span style="font-size: 14px; color: #52525B; line-height: 1.9">درگاه‌های بانکی دارای نماد اعتماد</span></div>
-<div style="flex: 1 1 260px; background: #FFFFFF; border: 1px solid #E4E4E7; border-radius: 18px; padding: 22px; display: flex; flex-direction: column; gap: 6px"><strong style="font-size: 17px">دسترسی فوری</strong><span style="font-size: 14px; color: #52525B; line-height: 1.9">نسخه‌ی صوتی بلافاصله پس از پرداخت در کتابخانه</span></div>
-<div style="flex: 1 1 260px; background: #FFFFFF; border: 1px solid #E4E4E7; border-radius: 18px; padding: 22px; display: flex; flex-direction: column; gap: 6px"><strong style="font-size: 17px">گوش دادن آفلاین</strong><span style="font-size: 14px; color: #52525B; line-height: 1.9">دانلود در اپلیکیشن، بدون نیاز به اینترنت</span></div>
+<div style="flex: 1 1 260px; background: #FFFFFF; border: 1px solid #E4E4E7; border-radius: 18px; padding: 22px; display: flex; flex-direction: column; gap: 6px"><strong style="font-size: 17px">دسترسی فوری</strong><span style="font-size: 14px; color: #52525B; line-height: 1.9">صوت و ویدیو بلافاصله پس از پرداخت در کتابخانه</span></div>
+<div style="flex: 1 1 260px; background: #FFFFFF; border: 1px solid #E4E4E7; border-radius: 18px; padding: 22px; display: flex; flex-direction: column; gap: 6px"><strong style="font-size: 17px">دانلود امن</strong><span style="font-size: 14px; color: #52525B; line-height: 1.9">دانلود رمزگذاری‌شده برای پخش آفلاین در سایت و اپ</span></div>
 <div style="flex: 1 1 260px; background: #FFFFFF; border: 1px solid #E4E4E7; border-radius: 18px; padding: 22px; display: flex; flex-direction: column; gap: 6px"><strong style="font-size: 17px">همگام روی همه‌ی دستگاه‌ها</strong><span style="font-size: 14px; color: #52525B; line-height: 1.9">از همان جایی که قطع کردی، در وب یا موبایل ادامه بده</span></div>
 </section>
 </main>
@@ -144,7 +144,7 @@ const best = [
 const fresh = [
 { title: 'تازه‌ی یک', narrator: 'گوینده ز', price: '۸۸٬۰۰۰', color: '#334155' },
 { title: 'تازه‌ی دو', narrator: 'گوینده ح', price: '۱۱۰٬۰۰۰', color: '#9A3412' },
-{ title: 'تازه‌ی سه', narrator: 'گوینده ط', price: 'رایگان', color: '#166534' },
+{ title: 'تازه‌ی سه', narrator: 'گوینده ط', price: '۱۰۰٬۰۰۰', color: '#166534' },
 { title: 'تازه‌ی چهار', narrator: 'گوینده ی', price: '۶۵٬۰۰۰', color: '#3730A3' },
 { title: 'تازه‌ی پنج', narrator: 'گوینده ک', price: '۱۴۵٬۰۰۰', color: '#831843' },
 { title: 'تازه‌ی شش', narrator: 'گوینده ل', price: '۹۹٬۰۰۰', color: '#155E75' }
