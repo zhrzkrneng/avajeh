@@ -160,6 +160,9 @@ export const orders = pgTable('orders', {
   couponId: uuid('coupon_id').references(() => coupons.id),
   /** کانال خرید: web = سایت، app = اپ نسخه‌ی مستقیم (زرین‌پال)، bazaar/myket = پرداخت درون‌برنامه‌ای فروشگاه */
   channel: orderChannel('channel').notNull().default('web'),
+  /** اهدای دستی: شناسه‌ی مدیری که اهدا کرده و دلیل آن. این سفارش‌ها مبلغ صفر دارند و در گزارش فروش شمرده نمی‌شوند. */
+  giftedBy: uuid('gifted_by').references(() => users.id, { onDelete: 'set null' }),
+  note: text('note'),
   createdAt: createdAt(),
   paidAt: timestamp('paid_at', { withTimezone: true }),
 }, (t) => [index('orders_user_idx').on(t.userId)]);
@@ -280,3 +283,13 @@ export const homeBlocks = pgTable('home_blocks', {
   sortOrder: integer('sort_order').notNull().default(0),
   visible: boolean('visible').notNull().default(true),
 });
+
+/** گزارش تغییرات مدیران: تغییر نقش، اهدا، حذف دستگاه، خروج اجباری، تغییر طرح‌ها. */
+export const adminAudit = pgTable('admin_audit', {
+  id: uuid('id').primaryKey().defaultRandom(),
+  adminId: uuid('admin_id').references(() => users.id, { onDelete: 'set null' }),
+  action: text('action').notNull(),
+  targetUserId: uuid('target_user_id').references(() => users.id, { onDelete: 'cascade' }),
+  data: jsonb('data').notNull().default({}),
+  createdAt: createdAt(),
+}, (t) => [index('admin_audit_target_idx').on(t.targetUserId, t.createdAt)]);

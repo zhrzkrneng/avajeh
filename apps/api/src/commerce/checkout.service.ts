@@ -92,6 +92,19 @@ export class CheckoutService {
     return true;
   }
 
+  /**
+   * اهدای دستی توسط مدیر: سفارش با مبلغ صفر و gifted_by، و تحویل با همان مسیر خرید
+   * (کتاب همیشگی مثل خرید؛ اشتراک با همان تمدید پیوسته). در گزارش فروش شمرده نمی‌شود.
+   */
+  async gift(adminId: string, userId: string, line: Line, note: string) {
+    return this.db.transaction(async (tx) => {
+      const [o] = await tx.insert(orders).values({ userId, subtotal: 0, discount: 0, total: 0, giftedBy: adminId, note }).returning({ id: orders.id });
+      await tx.insert(orderItems).values({ orderId: o.id, kind: line.kind, bookId: line.bookId ?? null, planId: line.planId ?? null, price: 0 });
+      await this.fulfill(tx, o.id);
+      return { orderId: o.id };
+    });
+  }
+
   // ---------- پرداخت درون‌برنامه‌ای بازار/مایکت ----------
 
   /** سفارش تک‌قلمی برای خرید از فروشگاه؛ شناسه‌ی محصول (sku) مورد انتظار در authority پرداخت نگه داشته می‌شود. */

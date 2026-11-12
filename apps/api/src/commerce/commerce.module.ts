@@ -32,6 +32,6 @@ import { BazaarValidator, MyketValidator, STORE_VALIDATORS, StoreValidators } fr
         : new DevGateway(env.JWT_SECRET + ':pay', env.API_PUBLIC_URL),
     },
   ],
-  exports: [AccessService],
+  exports: [AccessService, CheckoutService, SubscriptionService, CartService, StoreBillingService],
 })
 export class CommerceModule {}
