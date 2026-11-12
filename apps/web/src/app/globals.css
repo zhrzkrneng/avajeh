@@ -280,3 +280,29 @@ main { min-height: 60vh; }
 
 /* واترمارک: نیمه‌شفاف، غیرقابل کلیک، با سایه برای دیده شدن روی هر زمینه */
 .watermark { position: absolute; z-index: 2; pointer-events: none; user-select: none; color: rgba(255,255,255,.55); font-size: clamp(11px, 1.6vw, 16px); font-weight: 700; text-shadow: 0 0 3px rgba(0,0,0,.6); white-space: nowrap; transition: top .6s, left .6s, right .6s, bottom .6s; }
+
+/* پنل ادمین: داشبورد و صفحه‌های عملیات */
+.stat-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(210px, 1fr)); gap: 14px; }
+.stat { background: var(--white); border: 1px solid var(--border); border-radius: var(--radius-card); padding: 18px; display: flex; flex-direction: column; gap: 6px; }
+.stat strong { font-size: 22px; }
+.stat-sub { font-size: 12px; color: var(--teal); }
+.dash-grid { display: grid; grid-template-columns: 1.4fr 1fr; gap: 14px; }
+.dash-grid.even { grid-template-columns: 1fr 1fr; }
+@media (max-width: 900px) { .dash-grid, .dash-grid.even { grid-template-columns: 1fr; } }
+.h3 { font-size: 17px; margin: 0; }
+.small { font-size: 12px; }
+.bars { display: flex; align-items: flex-end; gap: 10px; height: 200px; padding-top: 8px; }
+.bar-col { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: flex-end; gap: 6px; height: 100%; }
+.bar { width: 100%; background: var(--violet); border-radius: 6px 6px 0 0; }
+.bar-val, .bar-day { font-size: 11px; color: var(--gray); white-space: nowrap; }
+.attention { color: var(--charcoal); padding: 8px 0; border-bottom: 1px solid var(--surface-2); font-size: 14px; flex-wrap: nowrap; }
+.filters { display: flex; flex-wrap: wrap; gap: 10px; }
+.filters .grow { flex: 2 1 280px; }
+.clickable tbody tr { cursor: pointer; }
+.clickable tbody tr:hover { background: var(--violet-soft); }
+.split { display: grid; grid-template-columns: 1fr 1.15fr; gap: 14px; align-items: start; }
+@media (max-width: 1100px) { .split { grid-template-columns: 1fr; } }
+.note-coral { background: var(--coral-soft); color: var(--coral-dark); border-radius: var(--radius); padding: 12px 14px; font-size: 14px; }
+.kv { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 10px; font-size: 14px; }
+.timeline { display: flex; flex-direction: column; gap: 6px; font-size: 13px; color: var(--gray); margin: 0; padding: 0; list-style: none; }
+.input-sm { font-family: inherit; font-size: 15px; min-height: 40px; padding: 0 10px; border-radius: 10px; border: 1.5px solid #C9CACF; width: 130px; }

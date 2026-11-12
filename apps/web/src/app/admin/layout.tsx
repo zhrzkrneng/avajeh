@@ -4,13 +4,17 @@ import { usePathname, useRouter } from 'next/navigation';
 import { useEffect } from 'react';
 import { useAuth } from '@/lib/auth';
 
-const NAV = [
-  { href: '/admin', label: 'کتاب‌ها' },
-  { href: '/admin/books/new', label: 'افزودن کتاب' },
+/** منوی مدیر؛ ویراستار فقط کتاب‌ها و دسته‌ها را می‌بیند (گزارش فروش، سفارش‌ها، کاربران و قیمت‌ها فقط برای مدیر). */
+const NAV: { href: string; label: string; adminOnly?: boolean }[] = [
+  { href: '/admin', label: 'داشبورد', adminOnly: true },
+  { href: '/admin/books', label: 'کتاب‌ها' },
   { href: '/admin/categories', label: 'دسته‌بندی‌ها' },
-  { href: '/admin/coupons', label: 'کدهای تخفیف' },
+  { href: '/admin/orders', label: 'سفارش‌ها و پرداخت‌ها', adminOnly: true },
+  { href: '/admin/users', label: 'کاربران', adminOnly: true },
+  { href: '/admin/plans', label: 'طرح‌های اشتراک و فروشگاه‌ها', adminOnly: true },
+  { href: '/admin/coupons', label: 'کدهای تخفیف', adminOnly: true },
 ];
-const SOON = ['سفارش‌ها و پرداخت‌ها', 'طرح‌های اشتراک', 'کاربران', 'نظرات'];
+const isOn = (path: string, href: string) => (href === '/admin' ? path === href : path === href || path.startsWith(href + '/'));
 
 export default function AdminLayout({ children }: { children: React.ReactNode }) {
   const { me, loading } = useAuth();
@@ -27,8 +31,7 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
     <div className="admin">
       <nav className="admin-nav" aria-label="منوی مدیریت">
         <strong className="brand admin-brand">مدیریت آواژه</strong>
-        {NAV.map((n) => <Link key={n.href} href={n.href} className={path === n.href ? 'on' : ''} aria-current={path === n.href ? 'page' : undefined}>{n.label}</Link>)}
-        {SOON.map((s) => <span key={s} className="soon">{s} (به‌زودی)</span>)}
+        {NAV.filter((n) => !n.adminOnly || me.role === 'admin').map((n) => <Link key={n.href} href={n.href} className={isOn(path, n.href) ? 'on' : ''} aria-current={isOn(path, n.href) ? 'page' : undefined}>{n.label}</Link>)}
       </nav>
       <div className="admin-main">{children}</div>
     </div>

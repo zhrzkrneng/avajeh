@@ -23,7 +23,7 @@ export default function EditBookPage({ params }: { params: Promise<{ id: string 
     if (kind === 'delete' && !confirm('این کتاب و همه‌ی فایل‌هایش برای همیشه حذف شود؟')) return;
     setBusy(true); setError(null); setProblems([]);
     try {
-      if (kind === 'delete') { await api(`/admin/books/${id}`, { method: 'DELETE' }); router.push('/admin'); return; }
+      if (kind === 'delete') { await api(`/admin/books/${id}`, { method: 'DELETE' }); router.push('/admin/books'); return; }
       setBook(await api<AdminBook>(`/admin/books/${id}/${kind}`, { method: 'POST' }));
     } catch (e) {
       if (e instanceof ApiError) { setError(e.message); if (Array.isArray(e.data?.problems)) setProblems(e.data.problems as string[]); }
