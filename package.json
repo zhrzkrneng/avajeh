@@ -2,11 +2,17 @@
   "name": "avajeh",
   "private": true,
   "description": "آواژه — فروشگاه کتاب صوتی",
-  "workspaces": ["packages/*", "apps/*"],
+  "workspaces": [
+    "packages/*",
+    "apps/api",
+    "apps/web"
+  ],
   "scripts": {
     "build": "npm run build -w @avajeh/shared && npm run build -w @avajeh/api && npm run build -w @avajeh/web",
     "test": "npm test -w @avajeh/shared && npm test -w @avajeh/api",
     "typecheck": "npm run typecheck --workspaces --if-present"
   },
-  "engines": { "node": ">=20" }
+  "engines": {
+    "node": ">=20"
+  }
 }

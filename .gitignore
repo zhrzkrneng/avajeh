@@ -9,3 +9,9 @@ coverage/
 *.log
 .DS_Store
 apps/api/storage/
+
+# اپ موبایل
+apps/mobile/dist-*/
+apps/mobile/.expo/
+apps/mobile/android/
+apps/mobile/ios/

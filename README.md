@@ -11,6 +11,7 @@
 |---|---|
 | `apps/api` | سرور NestJS + Drizzle ORM + PostgreSQL |
 | `apps/web` | وب‌سایت Next.js (راست‌چین، لاله‌زار + وزیرمتن به‌صورت محلی) |
+| `apps/mobile` | اپلیکیشن اندروید و iOS با Expo (راهنما: `apps/mobile/README.md`) |
 | `packages/shared` | ابزارهای مشترک: ارقام فارسی، قالب تومان، نرمال‌سازی موبایل |
 | `design/canvas` | فایل‌های منبع طرح بصری |
 
