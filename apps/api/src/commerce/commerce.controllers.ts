@@ -15,13 +15,26 @@ import { AccessService } from './access.service';
 import { DevGateway, PAYMENT_GATEWAY, PaymentGateway } from './gateway';
 import { loadShopBooks } from './books.repo';
 import { finalBundle, upgradePrice } from './pricing';
+import { StoreBillingService } from './store.service';
 import { StorageService } from '../storage/storage.service';
 
 const uuid = new ParseUUIDPipe({ exceptionFactory: () => new BadRequestException({ message: 'شناسه نامعتبر است' }) });
 const addSchema = z.object({ package: z.enum(['audio', 'bundle'], { errorMap: () => ({ message: 'بسته باید audio یا bundle باشد' }) }) });
-const checkoutSchema = z.object({ couponCode: z.string().trim().max(40).optional() });
+const channel = z.enum(['web', 'app']).default('web');
+const checkoutSchema = z.object({ couponCode: z.string().trim().max(40).optional(), client: channel });
 const couponCheck = z.object({ code: z.string({ required_error: 'کد را وارد کنید' }).trim().min(1, 'کد را وارد کنید').max(40) });
-const subCheckout = z.object({ planId: z.string().uuid('طرح نامعتبر است') });
+const subCheckout = z.object({ planId: z.string().uuid('طرح نامعتبر است'), client: channel });
+const storeEnum = z.enum(['bazaar', 'myket'], { errorMap: () => ({ message: 'فروشگاه باید bazaar یا myket باشد' }) });
+const storeOrderSchema = z.union([
+  z.object({ store: storeEnum, bookId: z.string().uuid('کتاب نامعتبر است'), package: z.enum(['audio', 'bundle'], { errorMap: () => ({ message: 'بسته باید audio یا bundle باشد' }) }) }),
+  z.object({ store: storeEnum, planId: z.string().uuid('طرح نامعتبر است') }),
+], { errorMap: () => ({ message: 'کتاب و بسته، یا طرح اشتراک را مشخص کنید' }) });
+const storeVerifySchema = z.object({
+  store: storeEnum,
+  orderId: z.string().uuid('سفارش نامعتبر است'),
+  sku: z.string().regex(/^[a-z0-9_]{3,64}$/, 'شناسه‌ی محصول نامعتبر است'),
+  purchaseToken: z.string().min(4, 'توکن خرید نامعتبر است').max(512),
+});
 const couponSchema = z.object({
   code: z.string().trim().regex(/^[A-Za-z0-9_-]{3,40}$/, 'کد فقط حروف لاتین، عدد، خط تیره؛ ۳ تا ۴۰ نویسه'),
   percent: z.number().int().min(1, 'درصد دست‌کم ۱').max(100, 'درصد حداکثر ۱۰۰'),
@@ -46,7 +59,7 @@ export class CartController {
   async coupon(@Body(new ZodPipe(couponCheck)) b: z.infer<typeof couponCheck>) { const c = await this.cart.coupon(b.code); return { code: c.code, percent: c.percent }; }
 
   @Post('checkout') @HttpCode(200)
-  pay(@CurrentUser() u: AuthUser, @Body(new ZodPipe(checkoutSchema)) b: z.infer<typeof checkoutSchema>) { return this.checkout.checkoutCart(u.id, b.couponCode || undefined); }
+  pay(@CurrentUser() u: AuthUser, @Body(new ZodPipe(checkoutSchema)) b: z.infer<typeof checkoutSchema>) { return this.checkout.checkoutCart(u.id, b.couponCode || undefined, b.client); }
 }
 
 @Controller('subscriptions')
@@ -55,7 +68,7 @@ export class SubscriptionsController {
   constructor(private readonly subs: SubscriptionService, private readonly checkout: CheckoutService) {}
 
   @Post('checkout') @HttpCode(200)
-  buy(@CurrentUser() u: AuthUser, @Body(new ZodPipe(subCheckout)) b: z.infer<typeof subCheckout>) { return this.checkout.checkoutSubscription(u.id, b.planId); }
+  buy(@CurrentUser() u: AuthUser, @Body(new ZodPipe(subCheckout)) b: z.infer<typeof subCheckout>) { return this.checkout.checkoutSubscription(u.id, b.planId, b.client); }
 
   @Post('redeem/:bookId') @HttpCode(200)
   redeem(@CurrentUser() u: AuthUser, @Param('bookId', uuid) bookId: string) { return this.subs.redeem(u.id, bookId); }
@@ -152,4 +165,27 @@ export class AdminCouponsController {
     if (!row) throw new NotFoundException({ message: 'کد تخفیف پیدا نشد' });
     return row;
   }
+}
+
+/** پرداخت درون‌برنامه‌ای بازار و مایکت (فقط نسخه‌های فروشگاهی اپ). */
+@Controller('store')
+@UseGuards(AuthGuard)
+export class StoreBillingController {
+  constructor(private readonly store: StoreBillingService) {}
+
+  @Post('orders')
+  order(@CurrentUser() u: AuthUser, @Body(new ZodPipe(storeOrderSchema)) b: z.infer<typeof storeOrderSchema>) {
+    return this.store.createOrder(u.id, b.store, 'planId' in b ? { planId: b.planId } : { bookId: b.bookId, package: b.package });
+  }
+
+  @Post('verify') @HttpCode(200)
+  verify(@CurrentUser() u: AuthUser, @Body(new ZodPipe(storeVerifySchema)) b: z.infer<typeof storeVerifySchema>) { return this.store.verify(u.id, b); }
+}
+
+@Controller('admin/store')
+@UseGuards(AuthGuard)
+@Roles('admin')
+export class AdminStoreController {
+  constructor(private readonly store: StoreBillingService) {}
+  @Get('skus') skus() { return this.store.skuList(); }
 }

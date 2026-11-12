@@ -8,13 +8,23 @@ import { CheckoutService } from './checkout.service';
 import { SubscriptionService } from './subscription.service';
 import { DevGateway, PAYMENT_GATEWAY } from './gateway';
 import { ZarinpalGateway } from './zarinpal.gateway';
-import { AdminCouponsController, CartController, MyCommerceController, PaymentsController, SubscriptionsController } from './commerce.controllers';
+import { AdminCouponsController, AdminStoreController, CartController, MyCommerceController, PaymentsController, StoreBillingController, SubscriptionsController } from './commerce.controllers';
+import { StoreBillingService } from './store.service';
+import { BazaarValidator, MyketValidator, STORE_VALIDATORS, StoreValidators } from './store-validators';
 
 @Module({
   imports: [AuthModule, CatalogModule],
-  controllers: [CartController, SubscriptionsController, MyCommerceController, PaymentsController, AdminCouponsController],
+  controllers: [CartController, SubscriptionsController, MyCommerceController, PaymentsController, AdminCouponsController, StoreBillingController, AdminStoreController],
   providers: [
-    AccessService, CartService, CheckoutService, SubscriptionService,
+    AccessService, CartService, CheckoutService, SubscriptionService, StoreBillingService,
+    {
+      // هر فروشگاه فقط وقتی فعال است که توکن API سرورش تنظیم شده باشد
+      provide: STORE_VALIDATORS, inject: [ENV],
+      useFactory: (env: Env): StoreValidators => ({
+        ...(env.BAZAAR_API_TOKEN ? { bazaar: new BazaarValidator({ base: env.BAZAAR_API_BASE, packageName: env.ANDROID_PACKAGE, token: env.BAZAAR_API_TOKEN, header: env.BAZAAR_AUTH_HEADER }) } : {}),
+        ...(env.MYKET_ACCESS_TOKEN ? { myket: new MyketValidator({ base: env.MYKET_API_BASE, packageName: env.ANDROID_PACKAGE, token: env.MYKET_ACCESS_TOKEN }) } : {}),
+      }),
+    },
     {
       provide: PAYMENT_GATEWAY, inject: [ENV],
       useFactory: (env: Env) => env.PAYMENT_GATEWAY === 'zarinpal'

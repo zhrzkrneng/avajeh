@@ -26,6 +26,17 @@ const schema = z.object({
   ZARINPAL_API_BASE: z.string().url().optional(),
   /** آدرس عمومی API برای ساخت آدرس بازگشت از درگاه */
   API_PUBLIC_URL: z.string().url().default('http://localhost:4000'),
+  /** اسکیم اپ موبایل برای بازگشت از درگاه به اپ (avajeh://checkout/result) */
+  APP_SCHEME: z.string().regex(/^[a-z][a-z0-9+.-]*$/).default('avajeh'),
+  /** نام بسته‌ی اندروید، همان که در بازار و مایکت ثبت می‌شود */
+  ANDROID_PACKAGE: z.string().default('ir.avajeh.app'),
+  /** بازار: توکن API از پیشخان توسعه‌دهندگان (بخش API). نام هدر از سند پیشخان؛ پس از ساخت حساب با سند «روش جدید» تطبیق داده شود */
+  BAZAAR_API_TOKEN: z.string().optional(),
+  BAZAAR_AUTH_HEADER: z.string().default('CAFEBAZAAR-PISHKHAN-API-SECRET'),
+  BAZAAR_API_BASE: z.string().url().default('https://pardakht.cafebazaar.ir'),
+  /** مایکت: توکن دسترسی از پنل توسعه‌دهنده (هدر X-Access-Token) */
+  MYKET_ACCESS_TOKEN: z.string().optional(),
+  MYKET_API_BASE: z.string().url().default('https://developer.myket.ir'),
   /** رمزگذاری کلیدهای فایل‌ها در پایگاه داده؛ اگر گم شود فایل‌های پردازش‌شده دیگر پخش نمی‌شوند */
   MEDIA_KEY_SECRET: z.string().min(32, 'MEDIA_KEY_SECRET باید دست‌کم ۳۲ نویسه باشد'),
   /** عمر لینک پخش (ثانیه) */

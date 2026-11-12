@@ -44,12 +44,19 @@ export class CartService {
     return { items, removed, subtotal: items.reduce((s, i) => s + i.price, 0) };
   }
 
-  async add(userId: string, bookId: string, pkg: Pkg) {
+/** قیمت لحظه‌ای خرید یک کتاب برای این کاربر (خرید، یا ارتقا اگر فقط صوتی را دارد)، با همان قوانین سبد. */
+  async quote(userId: string, bookId: string, pkg: Pkg): Promise<{ kind: 'audio' | 'bundle' | 'upgrade'; price: number; title: string }> {
     const b = (await loadShopBooks(this.db, [bookId])).get(bookId);
     if (!b || b.status !== 'published') throw new NotFoundException({ message: 'کتاب پیدا نشد' });
     if (pkg === 'bundle' && finalBundle(b) == null) throw new BadRequestException({ message: 'این کتاب بسته‌ی صوتی + تصویری ندارد' });
     const a = await this.access.forBook(userId, bookId);
     if (a.purchase === 'bundle' || (a.purchase === 'audio' && pkg === 'audio')) throw new ConflictException({ message: 'این کتاب را قبلاً خریده‌اید' });
+    const upgrade = a.purchase === 'audio' && pkg === 'bundle';
+    return { kind: upgrade ? 'upgrade' : pkg, price: upgrade ? upgradePrice(b)! : pkg === 'bundle' ? finalBundle(b)! : finalAudio(b), title: b.title };
+  }
+
+  async add(userId: string, bookId: string, pkg: Pkg) {
+    await this.quote(userId, bookId, pkg);
     await this.db.insert(cartItems).values({ userId, bookId, package: pkg })
       .onConflictDoUpdate({ target: [cartItems.userId, cartItems.bookId], set: { package: pkg } });
     return this.view(userId);

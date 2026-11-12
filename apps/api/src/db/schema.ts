@@ -16,6 +16,8 @@ export const mediaStatus = pgEnum('media_status', ['uploaded', 'processing', 're
 export const packageType = pgEnum('package_type', ['audio', 'bundle']);
 export const orderItemKind = pgEnum('order_item_kind', ['audio', 'bundle', 'upgrade', 'subscription']);
 export const orderStatus = pgEnum('order_status', ['pending', 'paid', 'failed', 'cancelled']);
+export const orderChannel = pgEnum('order_channel', ['web', 'app', 'bazaar', 'myket']);
+export const storeName = pgEnum('store_name', ['bazaar', 'myket']);
 export const paymentStatus = pgEnum('payment_status', ['initiated', 'succeeded', 'failed']);
 export const entitlementSource = pgEnum('entitlement_source', ['purchase', 'subscription']);
 export const personRole = pgEnum('person_role', ['author', 'narrator', 'translator']);
@@ -156,6 +158,8 @@ export const orders = pgTable('orders', {
   discount: integer('discount').notNull().default(0),
   total: integer('total').notNull(),
   couponId: uuid('coupon_id').references(() => coupons.id),
+  /** کانال خرید: web = سایت، app = اپ نسخه‌ی مستقیم (زرین‌پال)، bazaar/myket = پرداخت درون‌برنامه‌ای فروشگاه */
+  channel: orderChannel('channel').notNull().default('web'),
   createdAt: createdAt(),
   paidAt: timestamp('paid_at', { withTimezone: true }),
 }, (t) => [index('orders_user_idx').on(t.userId)]);
@@ -182,6 +186,19 @@ export const payments = pgTable('payments', {
   createdAt: createdAt(),
   verifiedAt: timestamp('verified_at', { withTimezone: true }),
 });
+
+/** خریدهای درون‌برنامه‌ای بازار/مایکت؛ هر توکن خرید فقط یک بار پذیرفته می‌شود (جلوگیری از استفاده‌ی دوباره). */
+export const storePurchases = pgTable('store_purchases', {
+  id: uuid('id').primaryKey().defaultRandom(),
+  store: storeName('store').notNull(),
+  purchaseToken: text('purchase_token').notNull(),
+  sku: text('sku').notNull(),
+  orderId: uuid('order_id').notNull().references(() => orders.id, { onDelete: 'restrict' }),
+  userId: uuid('user_id').notNull().references(() => users.id, { onDelete: 'cascade' }),
+  storeOrderId: text('store_order_id'),
+  raw: jsonb('raw'),
+  createdAt: createdAt(),
+}, (t) => [uniqueIndex('store_purchases_token_uq').on(t.store, t.purchaseToken), uniqueIndex('store_purchases_order_uq').on(t.orderId)]);
 
 /** تنها منبع تصمیم برای باز کردن صوت یا ویدیو. */
 export const entitlements = pgTable('entitlements', {

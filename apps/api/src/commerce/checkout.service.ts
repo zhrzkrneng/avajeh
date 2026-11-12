@@ -1,14 +1,15 @@
 import { BadRequestException, Inject, Injectable, NotFoundException, ServiceUnavailableException } from '@nestjs/common';
 import { and, desc, eq, inArray, sql } from 'drizzle-orm';
 import { DB, Database } from '../db/database';
-import { cartItems, coupons, entitlements, orderItems, orders, payments, subscriptionPlans } from '../db/schema';
+import { cartItems, coupons, entitlements, orderItems, orders, payments, storePurchases, subscriptionPlans } from '../db/schema';
 import { ENV, Env } from '../config/env';
 import { CartService } from './cart.service';
 import { PAYMENT_GATEWAY, PaymentGateway } from './gateway';
 import { SubscriptionService } from './subscription.service';
 
 type Tx = Parameters<Parameters<Database['transaction']>[0]>[0];
-interface Line { kind: 'audio' | 'bundle' | 'upgrade' | 'subscription'; bookId?: string; planId?: string; price: number }
+export type Channel = 'web' | 'app' | 'bazaar' | 'myket';
+export interface Line { kind: 'audio' | 'bundle' | 'upgrade' | 'subscription'; bookId?: string; planId?: string; price: number }
 
 @Injectable()
 export class CheckoutService {
@@ -21,33 +22,36 @@ export class CheckoutService {
   ) {}
 
   private get webOrigin() { return this.env.WEB_ORIGIN.split(',')[0]; }
-  resultUrl(orderId: string) { return `${this.webOrigin}/checkout/result?order=${orderId}`; }
+  /** پس از درگاه: خرید از اپ به خود اپ برمی‌گردد (avajeh://checkout/result)، خرید از سایت به صفحه‌ی نتیجه‌ی سایت. */
+  resultUrl(orderId: string, channel: Channel = 'web') {
+    return channel === 'app' ? `${this.env.APP_SCHEME}://checkout/result?order=${orderId}` : `${this.webOrigin}/checkout/result?order=${orderId}`;
+  }
 
-  async checkoutCart(userId: string, couponCode?: string) {
+  async checkoutCart(userId: string, couponCode?: string, channel: 'web' | 'app' = 'web') {
     const view = await this.cart.view(userId);
     if (view.items.length === 0) throw new BadRequestException({ message: view.removed.length ? 'اقلام سبد دیگر قابل خرید نیستند' : 'سبد خرید خالی است', removed: view.removed });
     const coupon = couponCode ? await this.cart.coupon(couponCode) : null;
-    return this.createOrder(userId, view.items.map((i) => ({ kind: i.kind, bookId: i.bookId, price: i.price })), coupon, 'خرید کتاب از آواژه');
+    return this.createOrder(userId, view.items.map((i) => ({ kind: i.kind, bookId: i.bookId, price: i.price })), coupon, 'خرید کتاب از آواژه', channel);
   }
 
-  async checkoutSubscription(userId: string, planId: string) {
+  async checkoutSubscription(userId: string, planId: string, channel: 'web' | 'app' = 'web') {
     const [plan] = await this.db.select().from(subscriptionPlans).where(and(eq(subscriptionPlans.id, planId), eq(subscriptionPlans.active, true))).limit(1);
     if (!plan) throw new NotFoundException({ message: 'طرح اشتراک پیدا نشد' });
-    return this.createOrder(userId, [{ kind: 'subscription', planId: plan.id, price: plan.price }], null, `اشتراک ${plan.title} آواژه`);
+    return this.createOrder(userId, [{ kind: 'subscription', planId: plan.id, price: plan.price }], null, `اشتراک ${plan.title} آواژه`, channel);
   }
 
-  private async createOrder(userId: string, lines: Line[], coupon: { id: string; percent: number } | null, description: string) {
+  private async createOrder(userId: string, lines: Line[], coupon: { id: string; percent: number } | null, description: string, channel: 'web' | 'app') {
     const subtotal = lines.reduce((s, l) => s + l.price, 0);
     const discount = coupon ? Math.round((subtotal * coupon.percent) / 100) : 0;
     const total = subtotal - discount;
     const { orderId, paymentId } = await this.db.transaction(async (tx) => {
-      const [o] = await tx.insert(orders).values({ userId, subtotal, discount, total, couponId: coupon?.id ?? null }).returning({ id: orders.id });
+      const [o] = await tx.insert(orders).values({ userId, subtotal, discount, total, couponId: coupon?.id ?? null, channel }).returning({ id: orders.id });
       await tx.insert(orderItems).values(lines.map((l) => ({ orderId: o.id, kind: l.kind, bookId: l.bookId ?? null, planId: l.planId ?? null, price: l.price })));
       if (total === 0) { await this.fulfill(tx, o.id); return { orderId: o.id, paymentId: null }; }
       const [p] = await tx.insert(payments).values({ orderId: o.id, gateway: this.gateway.name, amount: total }).returning({ id: payments.id });
       return { orderId: o.id, paymentId: p.id };
     });
-    if (!paymentId) return { orderId, total, redirectUrl: this.resultUrl(orderId) };
+    if (!paymentId) return { orderId, total, redirectUrl: this.resultUrl(orderId, channel) };
     let started;
     try {
       started = await this.gateway.start({ paymentId, amount: total, description, callbackUrl: `${this.env.API_PUBLIC_URL}/api/v1/payments/callback/${paymentId}` });
@@ -69,17 +73,62 @@ export class CheckoutService {
     if (!/^[0-9a-f-]{36}$/.test(paymentId)) throw new BadRequestException({ message: 'پرداخت نامعتبر است' });
     const [p] = await this.db.select().from(payments).where(eq(payments.id, paymentId)).limit(1);
     if (!p) throw new NotFoundException({ message: 'پرداخت پیدا نشد' });
-    if (p.status !== 'initiated') return this.resultUrl(p.orderId);
+    const [o] = await this.db.select({ channel: orders.channel }).from(orders).where(eq(orders.id, p.orderId)).limit(1);
+    if (o.channel === 'bazaar' || o.channel === 'myket') throw new BadRequestException({ message: 'پرداخت نامعتبر است' });
+    if (p.status !== 'initiated') return this.resultUrl(p.orderId, o.channel);
     const v = await this.gateway.verify({ paymentId, amount: p.amount, authority: p.authority, query });
-    await this.db.transaction(async (tx) => {
-      const [claimed] = await tx.update(payments)
-        .set({ status: v.ok ? 'succeeded' : 'failed', refId: v.refId ?? null, raw: v.raw ?? null, verifiedAt: new Date() })
-        .where(and(eq(payments.id, paymentId), eq(payments.status, 'initiated'))).returning({ id: payments.id });
-      if (!claimed) return;
-      if (v.ok) await this.fulfill(tx, p.orderId);
-      else await tx.update(orders).set({ status: 'failed' }).where(and(eq(orders.id, p.orderId), eq(orders.status, 'pending')));
+    await this.db.transaction((tx) => this.settle(tx, paymentId, p.orderId, v));
+    return this.resultUrl(p.orderId, o.channel);
+  }
+
+  /** ثبت نتیجه‌ی پرداخت به‌صورت شرطی (فقط از initiated) و تحویل در صورت موفقیت. برمی‌گرداند که آیا همین فراخوانی نتیجه را ثبت کرد. */
+  private async settle(tx: Tx, paymentId: string, orderId: string, v: { ok: boolean; refId?: string | null; raw?: Record<string, unknown> | null }) {
+    const [claimed] = await tx.update(payments)
+      .set({ status: v.ok ? 'succeeded' : 'failed', refId: v.refId ?? null, raw: v.raw ?? null, verifiedAt: new Date() })
+      .where(and(eq(payments.id, paymentId), eq(payments.status, 'initiated'))).returning({ id: payments.id });
+    if (!claimed) return false;
+    if (v.ok) await this.fulfill(tx, orderId);
+    else await tx.update(orders).set({ status: 'failed' }).where(and(eq(orders.id, orderId), eq(orders.status, 'pending')));
+    return true;
+  }
+
+  // ---------- پرداخت درون‌برنامه‌ای بازار/مایکت ----------
+
+  /** سفارش تک‌قلمی برای خرید از فروشگاه؛ شناسه‌ی محصول (sku) مورد انتظار در authority پرداخت نگه داشته می‌شود. */
+  async createStoreOrder(userId: string, store: 'bazaar' | 'myket', line: Line, sku: string) {
+    return this.db.transaction(async (tx) => {
+      const [o] = await tx.insert(orders).values({ userId, subtotal: line.price, discount: 0, total: line.price, channel: store }).returning({ id: orders.id });
+      await tx.insert(orderItems).values({ orderId: o.id, kind: line.kind, bookId: line.bookId ?? null, planId: line.planId ?? null, price: line.price });
+      await tx.insert(payments).values({ orderId: o.id, gateway: store, amount: line.price, authority: sku });
+      return { orderId: o.id };
     });
-    return this.resultUrl(p.orderId);
+  }
+
+  /** سفارش فروشگاهی کاربر با پرداخت آن (برای تأیید). */
+  async storeOrder(userId: string, orderId: string) {
+    const [row] = await this.db.select({ o: orders, p: payments }).from(orders).innerJoin(payments, eq(payments.orderId, orders.id))
+      .where(and(eq(orders.id, orderId), eq(orders.userId, userId))).orderBy(desc(payments.createdAt)).limit(1);
+    return row ?? null;
+  }
+
+  async storePurchaseByToken(store: 'bazaar' | 'myket', token: string) {
+    const [row] = await this.db.select().from(storePurchases).where(and(eq(storePurchases.store, store), eq(storePurchases.purchaseToken, token))).limit(1);
+    return row ?? null;
+  }
+
+  /**
+   * ثبت خرید تأییدشده‌ی فروشگاه و تحویل، در یک تراکنش. یکتایی توکن در پایگاه داده تضمین می‌کند
+   * یک خرید واقعی دو بار (برای دو سفارش) استفاده نشود.
+   */
+  async completeStorePurchase(p: { store: 'bazaar' | 'myket'; userId: string; orderId: string; paymentId: string; sku: string; purchaseToken: string; raw: Record<string, unknown> }) {
+    return this.db.transaction(async (tx) => {
+      const [ins] = await tx.insert(storePurchases).values({
+        store: p.store, purchaseToken: p.purchaseToken, sku: p.sku, orderId: p.orderId, userId: p.userId,
+        storeOrderId: typeof p.raw.orderId === 'string' ? p.raw.orderId : null, raw: p.raw,
+      }).onConflictDoNothing().returning({ id: storePurchases.id });
+      if (!ins) return false;
+      return this.settle(tx, p.paymentId, p.orderId, { ok: true, refId: `${p.store.toUpperCase()}-${p.purchaseToken.slice(0, 16)}`, raw: p.raw });
+    });
   }
 
   /** تحویل سفارش: دسترسی‌ها، اشتراک، مصرف کد تخفیف، خالی کردن سبد. */

@@ -48,3 +48,43 @@ export async function startFakeKavenegar(apiKey: string) {
   const url = await listen(server);
   return { url, sent, setFail: (f: boolean) => { fail = f; }, close: () => new Promise<void>((r) => server.close(() => r())) };
 }
+
+export interface FakePurchase { sku: string; token: string; payload: string; state?: number }
+
+/**
+ * شبیه‌ساز API اعتبارسنجی بازار و مایکت. هر خرید ثبت‌شده (sku + token) با developerPayload پاسخ داده می‌شود.
+ * بازار: GET /devapi/v2/api/validate/<pkg>/inapp/<sku>/purchases/<token>/ با هدر توکن
+ * مایکت: GET /api/applications/<pkg>/purchases/products/<sku>/tokens/<token> با هدر X-Access-Token
+ */
+export async function startFakeStores(o: { pkg: string; bazaarToken: string; bazaarHeader: string; myketToken: string }) {
+  const bazaar = new Map<string, FakePurchase>(); const myket = new Map<string, FakePurchase>();
+  const calls: string[] = [];
+  let down = false;
+  const server = http.createServer((req, res) => {
+    calls.push(req.url!);
+    const send = (s: number, b: unknown) => res.writeHead(s, { 'Content-Type': 'application/json' }).end(JSON.stringify(b));
+    if (down) return send(503, {});
+    let m = req.url!.match(/^\/devapi\/v2\/api\/validate\/([^/]+)\/inapp\/([^/]+)\/purchases\/([^/]+)\/$/);
+    if (m) {
+      if (req.headers[o.bazaarHeader.toLowerCase()] !== o.bazaarToken) return send(401, { error: 'unauthorized', error_description: 'bad token' });
+      const p = bazaar.get(`${m[2]}|${decodeURIComponent(m[3])}`);
+      if (m[1] !== o.pkg || !p) return send(404, { error: 'not_found', error_description: 'The requested purchase is not found!' });
+      return send(200, { consumptionState: 1, purchaseState: p.state ?? 0, kind: 'androidpublisher#inappPurchase', developerPayload: p.payload, purchaseTime: Date.now() });
+    }
+    m = req.url!.match(/^\/api\/applications\/([^/]+)\/purchases\/products\/([^/]+)\/tokens\/([^/]+)$/);
+    if (m) {
+      if (req.headers['x-access-token'] !== o.myketToken) return send(401, {});
+      const p = myket.get(`${m[2]}|${decodeURIComponent(m[3])}`);
+      if (m[1] !== o.pkg || !p) return send(404, { code: 404 });
+      return send(200, { consumptionState: 1, purchaseState: p.state ?? 0, kind: 'androidpublisher#productPurchase', developerPayload: p.payload, purchaseTime: Date.now() });
+    }
+    send(404, {});
+  });
+  const url = await listen(server);
+  return {
+    url, calls,
+    buy: (store: 'bazaar' | 'myket', p: FakePurchase) => (store === 'bazaar' ? bazaar : myket).set(`${p.sku}|${p.token}`, p),
+    setDown: (d: boolean) => { down = d; },
+    close: () => new Promise<void>((r) => server.close(() => r())),
+  };
+}
