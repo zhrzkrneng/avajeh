@@ -10,7 +10,7 @@ import { AuthGuard, CurrentUser } from '../auth/auth.guard';
 import { AuthUser } from '../auth/token.service';
 import { DB, Database } from '../db/database';
 import { books, devices, listeningProgress, mediaFiles } from '../db/schema';
-import { ENV, Env } from '../config/env';
+import { ENV, Env, publicBase } from '../config/env';
 import { StorageService } from '../storage/storage.service';
 import { AccessService } from '../commerce/access.service';
 import { decryptKey } from './key-crypto';
@@ -46,7 +46,7 @@ export class StreamController {
     return m;
   }
 
-  private playlistUrl(mediaId: string, token: string) { return `${this.env.API_PUBLIC_URL}/api/v1/stream/${mediaId}/index.m3u8?t=${encodeURIComponent(token)}`; }
+  private playlistUrl(mediaId: string, token: string) { return `${publicBase(this.env)}/api/v1/stream/${mediaId}/index.m3u8?t=${encodeURIComponent(token)}`; }
 
   /** شروع پخش: بررسی دسترسی، لینک امضاشده و محل توقف قبلی. */
   @Post('me/play/:bookId') @HttpCode(200) @UseGuards(AuthGuard)
@@ -109,11 +109,11 @@ export class StreamController {
   /** بازنویسی فهرست پخش: کلید ← نقطه‌ی پایانی کلید (با بررسی دسترسی)، تکه‌ها ← API امضاشده یا CDN (تکه‌ها رمزشده‌اند). */
   private rewrite(raw: string, mediaId: string, t: string, segBase: string) {
     const q = `?t=${encodeURIComponent(t)}`;
-    const base = `${this.env.API_PUBLIC_URL}/api/v1/stream/${mediaId}`;
+    const base = `${publicBase(this.env)}/api/v1/stream/${mediaId}`;
     return raw.split('\n').map((line) => {
       if (line.startsWith('#EXT-X-KEY')) return line.replace(`URI="${KEY_URI_PLACEHOLDER}"`, `URI="${base}/key${q}"`);
       const l = line.trim();
-      if (SEGMENT.test(l)) return segBase.startsWith(this.env.API_PUBLIC_URL) ? `${segBase}/${l}${q}` : `${segBase}/${l}`;
+      if (SEGMENT.test(l)) return !/^https?:\/\//.test(segBase) || segBase.startsWith(this.env.API_PUBLIC_URL) ? `${segBase}/${l}${q}` : `${segBase}/${l}`;
       const v = l.match(/^v(\d+)\/index\.m3u8$/);
       if (v) return `${base}/v/${v[1]}/index.m3u8${q}`;
       return line;
@@ -122,7 +122,7 @@ export class StreamController {
 
   private segBase(mediaId: string, m: { hlsPath: string; cdnPrefix: string | null }, variant?: string) {
     if (m.cdnPrefix && this.env.CDN_BASE_URL) return `${this.env.CDN_BASE_URL}/${m.cdnPrefix}${variant !== undefined ? `/v${variant}` : ''}`;
-    return `${this.env.API_PUBLIC_URL}/api/v1/stream/${mediaId}${variant !== undefined ? `/v/${variant}` : ''}`;
+    return `${publicBase(this.env)}/api/v1/stream/${mediaId}${variant !== undefined ? `/v/${variant}` : ''}`;
   }
 
   private sendPlaylist(res: Response, body: string) {
@@ -215,7 +215,7 @@ export class StreamController {
     const licenseExpiresAt = byPurchase || !a.subscriptionExpiresAt ? days : new Date(Math.min(days.getTime(), a.subscriptionExpiresAt.getTime()));
     const token = signStream(this.secret, { u: u.id, m: m.id, p: 'dl', e: Math.floor(Date.now() / 1000) + 24 * 3600 });
     const variant = m.hlsPath ? await this.downloadVariant(m.hlsPath) : null;
-    const playlistUrl = variant ? `${this.env.API_PUBLIC_URL}/api/v1/stream/${m.id}/v/${variant.index}/index.m3u8?t=${encodeURIComponent(token)}` : this.playlistUrl(m.id, token);
+    const playlistUrl = variant ? `${publicBase(this.env)}/api/v1/stream/${m.id}/v/${variant.index}/index.m3u8?t=${encodeURIComponent(token)}` : this.playlistUrl(m.id, token);
     return { mediaId: m.id, playlistUrl, licenseExpiresAt, durationSeconds: m.durationSeconds, quality: variant?.quality ?? null };
   }
 

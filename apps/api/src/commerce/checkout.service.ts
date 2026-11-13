@@ -2,7 +2,7 @@ import { BadRequestException, Inject, Injectable, NotFoundException, ServiceUnav
 import { and, desc, eq, inArray, sql } from 'drizzle-orm';
 import { DB, Database } from '../db/database';
 import { cartItems, coupons, entitlements, orderItems, orders, payments, storePurchases, subscriptionPlans } from '../db/schema';
-import { ENV, Env } from '../config/env';
+import { ENV, Env, publicBase, webBase } from '../config/env';
 import { CartService } from './cart.service';
 import { PAYMENT_GATEWAY, PaymentGateway } from './gateway';
 import { SubscriptionService } from './subscription.service';
@@ -21,7 +21,7 @@ export class CheckoutService {
     private readonly subs: SubscriptionService,
   ) {}
 
-  private get webOrigin() { return this.env.WEB_ORIGIN.split(',')[0]; }
+  private get webOrigin() { return webBase(this.env); }
   /** پس از درگاه: خرید از اپ به خود اپ برمی‌گردد (avajeh://checkout/result)، خرید از سایت به صفحه‌ی نتیجه‌ی سایت. */
   resultUrl(orderId: string, channel: Channel = 'web') {
     return channel === 'app' ? `${this.env.APP_SCHEME}://checkout/result?order=${orderId}` : `${this.webOrigin}/checkout/result?order=${orderId}`;
@@ -54,7 +54,7 @@ export class CheckoutService {
     if (!paymentId) return { orderId, total, redirectUrl: this.resultUrl(orderId, channel) };
     let started;
     try {
-      started = await this.gateway.start({ paymentId, amount: total, description, callbackUrl: `${this.env.API_PUBLIC_URL}/api/v1/payments/callback/${paymentId}` });
+      started = await this.gateway.start({ paymentId, amount: total, description, callbackUrl: `${publicBase(this.env)}/api/v1/payments/callback/${paymentId}` });
     } catch {
       await this.db.update(payments).set({ status: 'failed' }).where(eq(payments.id, paymentId));
       await this.db.update(orders).set({ status: 'failed' }).where(eq(orders.id, orderId));

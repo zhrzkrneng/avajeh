@@ -4,7 +4,7 @@ import { router } from 'expo-router';
 import { normalizeIranMobile, toLatinDigits, toPersianDigits } from '@avajeh/shared';
 import { ApiError, publicApi, TokenPair } from '@/lib/api';
 import { useAuth } from '@/lib/auth';
-import { Btn, ErrorBox, H, Row, Screen, Txt } from '@/components/ui';
+import { Btn, ErrorBox, H, InfoBox, Row, Screen, Txt } from '@/components/ui';
 import { C, F } from '@/lib/theme';
 
 export default function Login() {
@@ -15,6 +15,8 @@ export default function Login() {
   const [err, setErr] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
   const [resendIn, setResendIn] = useState(0);
+  // فقط حالت نمایشی سرور (DEMO_MODE): پیامک واقعی نیست و کد در پاسخ می‌آید
+  const [devCode, setDevCode] = useState<string | null>(null);
   useEffect(() => { if (resendIn <= 0) return; const t = setTimeout(() => setResendIn((x) => x - 1), 1000); return () => clearTimeout(t); }, [resendIn]);
 
   async function request() {
@@ -22,7 +24,7 @@ export default function Login() {
     const m = normalizeIranMobile(mobile);
     if (!m) { setErr('شماره موبایل را به شکل ۰۹۱۲۳۴۵۶۷۸۹ وارد کنید'); return; }
     setBusy(true);
-    try { const r = await publicApi<{ mobile: string; resendIn: number }>('/auth/otp/request', { method: 'POST', body: JSON.stringify({ mobile: m }) }); setMobile(r.mobile); setResendIn(r.resendIn); setStep('code'); }
+    try { const r = await publicApi<{ mobile: string; resendIn: number; devCode?: string }>('/auth/otp/request', { method: 'POST', body: JSON.stringify({ mobile: m }) }); setMobile(r.mobile); setResendIn(r.resendIn); setDevCode(r.devCode ?? null); setStep('code'); }
     catch (e) { if (e instanceof ApiError && typeof e.data?.retryAfter === 'number') { setResendIn(e.data.retryAfter); setMobile(m); setStep('code'); } setErr((e as Error).message); }
     finally { setBusy(false); }
   }
@@ -46,6 +48,7 @@ export default function Login() {
       </>) : (<>
         <H>کد تأیید</H>
         <Txt muted>کد ۵ رقمی پیامک‌شده به {toPersianDigits(mobile)} را وارد کنید.</Txt>
+        {devCode && <InfoBox text={`نسخه‌ی نمایشی است و پیامک واقعی فرستاده نمی‌شود. کد شما: ${toPersianDigits(devCode)}`} />}
         <TextInput value={code} onChangeText={setCode} keyboardType="number-pad" autoComplete="one-time-code" textContentType="oneTimeCode" maxLength={5} accessibilityLabel="کد تأیید" style={[s.input, s.code]} autoFocus />
         {err && <ErrorBox text={err} />}
         <Btn title="ورود" onPress={verify} busy={busy} />

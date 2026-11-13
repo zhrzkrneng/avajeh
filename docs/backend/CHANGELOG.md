@@ -24,3 +24,4 @@
 | ۱۴۰۵/۰۸/۲۲ | سئو: robots.txt، sitemap.xml پویا، canonical و Open Graph صفحه‌ی کتاب، داده‌ی ساختاریافته‌ی Audiobook با قیمت و امتیاز؛ NEXT_PUBLIC_SITE_URL در استقرار | انجام شد؛ ثبت در Search Console پس از استقرار |
 | ۱۴۰۵/۰۸/۲۲ | `GET /public-config` برای صفحه‌ی راهنما | انجام شد |
 | ۱۴۰۵/۰۸/۲۳ | آزمون مرورگر Playwright (۱۰ آزمون) در CI؛ جلوگیری از اجرای دوباره‌ی CI؛ `OTP_RESEND_SECONDS` و `OTP_NUMBER_PER_HOUR` قابل تنظیم با همان پیش‌فرض‌ها | انجام شد |
+| ۱۴۰۵/۰۸/۲۳ | حالت نمایشی `DEMO_MODE` (آدرس‌های نسبی، کد ورود روی صفحه؛ ممنوع در production) و اسکریپت `scripts/demo/run-demo.mjs` برای پیش‌نمایش | انجام شد |

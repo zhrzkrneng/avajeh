@@ -37,6 +37,11 @@ const schema = z.object({
   /** مایکت: توکن دسترسی از پنل توسعه‌دهنده (هدر X-Access-Token) */
   MYKET_ACCESS_TOKEN: z.string().optional(),
   MYKET_API_BASE: z.string().url().default('https://developer.myket.ir'),
+  /**
+   * فقط برای پیش‌نمایش در محیط توسعه: آدرس‌های داخلی نسبی می‌شوند (سایت و API پشت یک درگاه با مبدأ ناشناخته)
+   * و کد ورود در پاسخ برگردانده می‌شود چون پیامک واقعی نیست. در production و با درگاه یا پیامک واقعی ممنوع است.
+   */
+  DEMO_MODE: z.enum(['true', 'false']).default('false').transform((v) => v === 'true'),
   /** تعداد پروکسی‌های جلوی API (Caddy = 1) تا IP واقعی کاربر از X-Forwarded-For خوانده شود؛ بدون پروکسی 0 */
   TRUST_PROXY: z.coerce.number().int().min(0).max(5).default(0),
   /** محدودیت درخواست هر IP به API در دقیقه (پخش و دانلود تکه‌ها شمرده نمی‌شوند) */
@@ -85,6 +90,9 @@ export function loadEnv(source: NodeJS.ProcessEnv = process.env): Env {
   if (parsed.data.SMS_PROVIDER === 'kavenegar' && (!parsed.data.KAVENEGAR_API_KEY || !parsed.data.KAVENEGAR_TEMPLATE)) {
     throw new Error('برای SMS_PROVIDER=kavenegar تنظیم KAVENEGAR_API_KEY و KAVENEGAR_TEMPLATE لازم است');
   }
+  if (parsed.data.DEMO_MODE && (parsed.data.NODE_ENV === 'production' || parsed.data.PAYMENT_GATEWAY !== 'dev' || parsed.data.SMS_PROVIDER !== 'console')) {
+    throw new Error('DEMO_MODE فقط در توسعه و با درگاه آزمایشی و پیامک console مجاز است');
+  }
   if (parsed.data.STORAGE_DRIVER === 's3') {
     const missing = (['S3_ENDPOINT', 'S3_BUCKET', 'S3_ACCESS_KEY', 'S3_SECRET_KEY', 'CDN_BASE_URL'] as const).filter((k) => !parsed.data[k]);
     if (missing.length) throw new Error(`برای STORAGE_DRIVER=s3 این تنظیمات لازم است: ${missing.join('، ')}`);
@@ -94,5 +102,10 @@ export function loadEnv(source: NodeJS.ProcessEnv = process.env): Env {
   }
   return parsed.data;
 }
+
+/** پایه‌ی آدرس‌های عمومی API؛ در حالت نمایشی خالی (آدرس نسبی) */
+export const publicBase = (env: Env) => (env.DEMO_MODE ? '' : env.API_PUBLIC_URL);
+/** مبدأ وب‌سایت برای بازگشت از درگاه؛ در حالت نمایشی خالی (آدرس نسبی) */
+export const webBase = (env: Env) => (env.DEMO_MODE ? '' : env.WEB_ORIGIN.split(',')[0]);
 
 export const ENV = Symbol('ENV');

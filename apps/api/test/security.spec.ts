@@ -123,3 +123,18 @@ describe('امنیت: محدودیت درخواست، سقف پیامک و کو�
     });
   });
 });
+
+describe('حالت نمایشی (DEMO_MODE)', () => {
+  it('در production یا با درگاه و پیامک واقعی پذیرفته نمی‌شود', async () => {
+    const { loadEnv } = await import('../src/config/env');
+    const base = { DATABASE_URL: 'postgres://a:b@localhost/x', JWT_SECRET: 'x'.repeat(20), OTP_SECRET: 'y'.repeat(20), MEDIA_KEY_SECRET: 'z'.repeat(40), DEMO_MODE: 'true' };
+    expect(() => loadEnv({ ...base, NODE_ENV: 'production', SMS_PROVIDER: 'kavenegar', KAVENEGAR_API_KEY: 'k', KAVENEGAR_TEMPLATE: 't', PAYMENT_GATEWAY: 'zarinpal', ZARINPAL_MERCHANT_ID: '00000000-0000-0000-0000-000000000000' })).toThrow(/DEMO_MODE/);
+    expect(() => loadEnv({ ...base, NODE_ENV: 'development', PAYMENT_GATEWAY: 'zarinpal', ZARINPAL_MERCHANT_ID: '00000000-0000-0000-0000-000000000000' })).toThrow(/DEMO_MODE/);
+    const ok = loadEnv({ ...base, NODE_ENV: 'development' });
+    expect(ok.DEMO_MODE).toBe(true);
+    const { publicBase, webBase } = await import('../src/config/env');
+    expect(publicBase(ok)).toBe('');
+    expect(webBase(ok)).toBe('');
+    expect(publicBase(loadEnv({ ...base, DEMO_MODE: 'false' }))).toBe('http://localhost:4000');
+  });
+});

@@ -19,6 +19,8 @@ function LoginInner() {
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
   const [resendIn, setResendIn] = useState(0);
+  // فقط حالت نمایشی سرور (DEMO_MODE): پیامک واقعی نیست و کد در پاسخ می‌آید
+  const [devCode, setDevCode] = useState<string | null>(null);
   const codeRef = useRef<HTMLInputElement>(null);
 
   useEffect(() => {
@@ -36,9 +38,10 @@ function LoginInner() {
     if (!normalized) { setError('شماره موبایل را به شکل ۰۹۱۲۳۴۵۶۷۸۹ وارد کنید'); return; }
     setBusy(true);
     try {
-      const r = await publicApi<{ mobile: string; resendIn: number }>('/auth/otp/request', { method: 'POST', body: JSON.stringify({ mobile: normalized }) });
+      const r = await publicApi<{ mobile: string; resendIn: number; devCode?: string }>('/auth/otp/request', { method: 'POST', body: JSON.stringify({ mobile: normalized }) });
       setMobile(r.mobile);
       setResendIn(r.resendIn);
+      setDevCode(r.devCode ?? null);
       setStep('code');
     } catch (err) {
       if (err instanceof ApiError && typeof err.data?.retryAfter === 'number') { setResendIn(err.data.retryAfter); setStep('code'); }
@@ -80,6 +83,7 @@ function LoginInner() {
           <form className="stack" onSubmit={verify} noValidate>
             <h1>کد تأیید</h1>
             <p className="muted">کد ۵ رقمی پیامک‌شده به <bdi dir="ltr">{toPersianDigits(mobile)}</bdi> را وارد کنید.</p>
+            {devCode && <div className="alert alert-info" role="status">نسخه‌ی نمایشی است و پیامک واقعی فرستاده نمی‌شود. کد شما: <strong dir="ltr">{toPersianDigits(devCode)}</strong></div>}
             <div className={`field ${error ? 'error' : ''}`}>
               <label htmlFor="code">کد تأیید</label>
               <input id="code" ref={codeRef} inputMode="numeric" autoComplete="one-time-code" dir="ltr" maxLength={5} className="code-input" value={code} onChange={(e) => setCode(e.target.value)} aria-invalid={!!error} aria-describedby={error ? 'code-err' : undefined} />

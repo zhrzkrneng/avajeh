@@ -40,7 +40,7 @@ export class OtpService {
    * محدودیت‌ها به ترتیب: هر IP (۱۰ دقیقه و روزانه)، هر شماره (۶۰ ثانیه و ساعتی)، و سقف کل پیامک‌ها در ساعت.
    * سقف کل جلوی هزینه‌ی ناخواسته‌ی پیامک را حتی در حمله با IPها و شماره‌های زیاد می‌گیرد.
    */
-  async request(rawMobile: string, ip = 'unknown'): Promise<{ mobile: string; expiresIn: number; resendIn: number }> {
+  async request(rawMobile: string, ip = 'unknown'): Promise<{ mobile: string; expiresIn: number; resendIn: number; devCode?: string }> {
     const mobile = this.normalize(rawMobile);
     const now = Date.now();
     this.limit(`otp:ip10:${ip}`, this.env.OTP_IP_PER_10MIN, 600_000);
@@ -71,7 +71,8 @@ export class OtpService {
       await this.db.delete(otpCodes).where(eq(otpCodes.id, row.id));
       throw e;
     }
-    return { mobile, expiresIn: OTP_TTL_SECONDS, resendIn: this.env.OTP_RESEND_SECONDS };
+    // فقط حالت نمایشی (DEMO_MODE، که در production ممنوع است): پیامک واقعی نیست، پس کد روی صفحه نشان داده می‌شود
+    return { mobile, expiresIn: OTP_TTL_SECONDS, resendIn: this.env.OTP_RESEND_SECONDS, ...(this.env.DEMO_MODE ? { devCode: code } : {}) };
   }
 
   /** در صورت درست بودن کد، شماره‌ی نرمال‌شده را برمی‌گرداند؛ در غیر این صورت خطا. */
