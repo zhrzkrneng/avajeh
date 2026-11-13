@@ -23,6 +23,11 @@ export function getBooks(params: { q?: string; category?: string; page?: number;
   for (const [k, v] of Object.entries(params)) if (v !== undefined && v !== '') sp.set(k, String(v));
   return get<Paged<PublicBook>>(`/books?${sp}`, 30);
 }
+/** میانگین و تعداد نظرهای تأییدشده (برای داده‌ی ساختاریافته) */
+export async function getReviewSummary(slug: string) {
+  const r = await get<{ summary: { count: number; average: number | null } }>(`/books/${encodeURIComponent(slug)}/reviews`, 300);
+  return r?.summary ?? null;
+}
 export interface HomeBlock { kind: string; title: string }
 /** ترتیب و عنوان بخش‌های صفحه‌ی اصلی (از پنل ادمین) */
 export const getHomeBlocks = () => get<HomeBlock[]>('/home-blocks', 30);

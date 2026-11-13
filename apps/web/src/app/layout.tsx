@@ -1,4 +1,5 @@
 import type { Metadata, Viewport } from 'next';
+import { SITE_URL } from '@/lib/config';
 import '@fontsource/vazirmatn/arabic-400.css';
 import '@fontsource/vazirmatn/arabic-500.css';
 import '@fontsource/vazirmatn/arabic-700.css';
@@ -12,6 +13,7 @@ import { Footer } from '@/components/Footer';
 import { ServiceWorker } from '@/components/ServiceWorker';
 
 export const metadata: Metadata = {
+  metadataBase: new URL(SITE_URL),
   title: { default: 'آواژه — فروشگاه کتاب صوتی', template: '%s | آواژه' },
   description: 'کتاب صوتی و ویدیویی فارسی؛ خرید تکی یا عضویت ماهانه با ۲۰ کتاب در ماه.',
 };

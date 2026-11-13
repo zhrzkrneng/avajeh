@@ -55,6 +55,8 @@ services:
         NODE_IMAGE: ${NODE_IMAGE:-node:22-bookworm-slim}
         NPM_REGISTRY: ${NPM_REGISTRY:-https://registry.npmjs.org/}
         NEXT_PUBLIC_API_URL: https://${SITE_DOMAIN}/api/v1
+        # آدرس سایت برای نقشه‌ی سایت، robots.txt و آدرس‌های canonical
+        NEXT_PUBLIC_SITE_URL: https://${SITE_DOMAIN}
     restart: unless-stopped
     environment:
       # صفحه‌هایی که روی سرور ساخته می‌شوند، API را از شبکه‌ی داخلی می‌خوانند
