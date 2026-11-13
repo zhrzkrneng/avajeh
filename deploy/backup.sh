@@ -7,7 +7,8 @@
 set -euo pipefail
 umask 077   # پشتیبان‌ها داده‌ی کاربران دارند: فقط مالک بخواند
 cd "$(dirname "$0")/.."
-COMPOSE=(docker compose -f deploy/docker-compose.yml)
+read -ra _C <<< "${COMPOSE_BIN:-docker compose}"
+COMPOSE=("${_C[@]}" -f deploy/docker-compose.yml)
 DIR="${BACKUP_DIR:-deploy/backups}"
 KEEP_DAYS="${KEEP_DAYS:-14}"
 STAMP="$(date -u +%Y%m%d-%H%M%S)"
