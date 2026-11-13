@@ -5,10 +5,11 @@ import { CatalogService } from './catalog.service';
 import { MediaProcessorService } from '../media/media-processor.service';
 import { ObjectStoreService } from '../storage/object-store.service';
 import { AdminBooksController, AdminCategoriesController, PublicCatalogController } from './catalog.controllers';
+import { AdminPeopleController } from './people.controller';
 
 @Module({
   imports: [AuthModule],
-  controllers: [PublicCatalogController, AdminBooksController, AdminCategoriesController],
+  controllers: [PublicCatalogController, AdminBooksController, AdminCategoriesController, AdminPeopleController],
   providers: [CatalogService, StorageService, MediaProcessorService, ObjectStoreService],
   exports: [StorageService, MediaProcessorService, ObjectStoreService],
 })

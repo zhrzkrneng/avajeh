@@ -9,6 +9,7 @@ const NAV: { href: string; label: string; adminOnly?: boolean }[] = [
   { href: '/admin', label: 'داشبورد', adminOnly: true },
   { href: '/admin/books', label: 'کتاب‌ها' },
   { href: '/admin/categories', label: 'دسته‌بندی‌ها' },
+  { href: '/admin/people', label: 'نویسندگان، گویندگان و ناشران' },
   { href: '/admin/orders', label: 'سفارش‌ها و پرداخت‌ها', adminOnly: true },
   { href: '/admin/users', label: 'کاربران', adminOnly: true },
   { href: '/admin/reviews', label: 'نظرات', adminOnly: true },
