@@ -9,8 +9,6 @@ import { SMS_PROVIDER, SmsProvider } from './sms/sms.provider';
 import { RATE_LIMITER, RateLimiter, tooMany } from '../common/rate-limiter';
 
 export const OTP_TTL_SECONDS = 120;
-export const OTP_RESEND_SECONDS = 60;
-export const OTP_MAX_PER_HOUR = 5;
 export const OTP_MAX_ATTEMPTS = 5;
 
 @Injectable()
@@ -51,12 +49,12 @@ export class OtpService {
     const [last] = await this.db.select({ createdAt: otpCodes.createdAt }).from(otpCodes)
       .where(eq(otpCodes.mobile, mobile)).orderBy(desc(otpCodes.createdAt)).limit(1);
     if (last) {
-      const wait = OTP_RESEND_SECONDS - Math.floor((now - last.createdAt.getTime()) / 1000);
+      const wait = this.env.OTP_RESEND_SECONDS - Math.floor((now - last.createdAt.getTime()) / 1000);
       if (wait > 0) throw new HttpException({ message: `لطفاً ${wait} ثانیه دیگر دوباره تلاش کنید`, retryAfter: wait }, HttpStatus.TOO_MANY_REQUESTS);
     }
     const [{ count }] = await this.db.select({ count: sql<number>`count(*)::int` }).from(otpCodes)
       .where(and(eq(otpCodes.mobile, mobile), gt(otpCodes.createdAt, new Date(now - 3600_000))));
-    if (count >= OTP_MAX_PER_HOUR) throw new HttpException({ message: 'تعداد درخواست کد بیش از حد مجاز است؛ یک ساعت دیگر تلاش کنید' }, HttpStatus.TOO_MANY_REQUESTS);
+    if (count >= this.env.OTP_NUMBER_PER_HOUR) throw new HttpException({ message: 'تعداد درخواست کد بیش از حد مجاز است؛ یک ساعت دیگر تلاش کنید' }, HttpStatus.TOO_MANY_REQUESTS);
 
     const [{ total }] = await this.db.select({ total: sql<number>`count(*)::int` }).from(otpCodes).where(gt(otpCodes.createdAt, new Date(now - 3600_000)));
     if (total >= this.env.OTP_GLOBAL_PER_HOUR) {
@@ -73,7 +71,7 @@ export class OtpService {
       await this.db.delete(otpCodes).where(eq(otpCodes.id, row.id));
       throw e;
     }
-    return { mobile, expiresIn: OTP_TTL_SECONDS, resendIn: OTP_RESEND_SECONDS };
+    return { mobile, expiresIn: OTP_TTL_SECONDS, resendIn: this.env.OTP_RESEND_SECONDS };
   }
 
   /** در صورت درست بودن کد، شماره‌ی نرمال‌شده را برمی‌گرداند؛ در غیر این صورت خطا. */

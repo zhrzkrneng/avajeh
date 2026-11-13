@@ -46,6 +46,9 @@ const schema = z.object({
   OTP_IP_PER_DAY: z.coerce.number().int().positive().default(30),
   OTP_VERIFY_IP_PER_10MIN: z.coerce.number().int().positive().default(30),
   /** سقف کل پیامک‌های ورود در ساعت برای همه‌ی کاربران؛ ترمز اضطراری هزینه‌ی پیامک */
+  /** فاصله‌ی دو درخواست کد برای یک شماره (ثانیه) و سقف ساعتی هر شماره */
+  OTP_RESEND_SECONDS: z.coerce.number().int().min(1).max(600).default(60),
+  OTP_NUMBER_PER_HOUR: z.coerce.number().int().min(1).max(1000).default(5),
   OTP_GLOBAL_PER_HOUR: z.coerce.number().int().positive().default(300),
   /** رمزگذاری کلیدهای فایل‌ها در پایگاه داده؛ اگر گم شود فایل‌های پردازش‌شده دیگر پخش نمی‌شوند */
   MEDIA_KEY_SECRET: z.string().min(32, 'MEDIA_KEY_SECRET باید دست‌کم ۳۲ نویسه باشد'),

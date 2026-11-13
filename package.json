@@ -5,12 +5,14 @@
   "workspaces": [
     "packages/*",
     "apps/api",
-    "apps/web"
+    "apps/web",
+    "e2e"
   ],
   "scripts": {
     "build": "npm run build -w @avajeh/shared && npm run build -w @avajeh/api && npm run build -w @avajeh/web",
     "test": "npm test -w @avajeh/shared && npm test -w @avajeh/api",
-    "typecheck": "npm run typecheck --workspaces --if-present"
+    "typecheck": "npm run typecheck --workspaces --if-present",
+    "test:e2e": "npm test -w @avajeh/e2e"
   },
   "engines": {
     "node": ">=20"

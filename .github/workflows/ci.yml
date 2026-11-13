@@ -4,7 +4,9 @@
 name: CI
 
 on:
+  # فقط روی شاخه‌ی اصلی؛ شاخه‌های دیگر با pull request آزموده می‌شوند (جلوگیری از اجرای دوباره و هدر رفتن دقیقه‌ها)
   push:
+    branches: [main]
   pull_request:
   workflow_dispatch:
     inputs:
@@ -47,6 +49,40 @@ jobs:
         run: npm test
       - name: ساخت وب‌سایت
         run: npm run build -w @avajeh/web
+
+  e2e:
+    name: آزمون مرورگر
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    services:
+      postgres:
+        image: postgres:16-alpine
+        env: { POSTGRES_USER: avajeh, POSTGRES_PASSWORD: avajeh, POSTGRES_DB: avajeh_e2e }
+        ports: [ "5432:5432" ]
+        options: >-
+          --health-cmd "pg_isready -U avajeh" --health-interval 5s --health-timeout 5s --health-retries 20
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with: { node-version: 22, cache: npm }
+      - name: نصب ffmpeg
+        run: sudo apt-get update && sudo apt-get install -y --no-install-recommends ffmpeg
+      - run: npm ci
+      - name: ساخت سرور و وب‌سایت با آدرس آزمون
+        run: |
+          npm run build -w @avajeh/shared
+          npm run build -w @avajeh/api
+          NEXT_PUBLIC_API_URL=http://localhost:4100/api/v1 npm run build -w @avajeh/web
+      - name: نصب مرورگر
+        run: npx playwright install --with-deps chromium
+        working-directory: e2e
+      - name: آزمون مرورگر
+        run: npx playwright test
+        working-directory: e2e
+      - name: گزارش در صورت شکست
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with: { name: e2e-report, path: e2e/.out, retention-days: 7 }
 
   mobile:
     name: اپ موبایل
