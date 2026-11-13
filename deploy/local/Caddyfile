@@ -1,0 +1,19 @@
+{
+	auto_https off
+}
+:8080 {
+	handle /api/* {
+		reverse_proxy api:4000
+	}
+	handle {
+		reverse_proxy web:3000
+	}
+}
+:8090 {
+	handle /api/* {
+		reverse_proxy api:4000
+	}
+	handle {
+		reverse_proxy app:8090
+	}
+}

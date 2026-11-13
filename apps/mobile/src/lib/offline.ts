@@ -1,3 +1,4 @@
+import { absUrl } from './config';
 import { Platform } from 'react-native';
 import { Directory, File, Paths } from 'expo-file-system';
 import * as Crypto from 'expo-crypto';
@@ -47,9 +48,9 @@ export async function getDownload(bookId: string, type: 'audio' | 'video') { ret
 export async function download(bookId: string, type: 'audio' | 'video', title: string, onProgress: (p: number) => void, watermark?: string): Promise<DownloadRecord> {
   if (!offlineSupported) throw new Error('دانلود آفلاین فقط در اپلیکیشن موبایل در دسترس است');
   const lic = await api<{ mediaId: string; playlistUrl: string; licenseExpiresAt: string }>(`/me/downloads/${bookId}`, { method: 'POST', body: JSON.stringify({ type, deviceKey: await deviceKey(), label: deviceLabel() }) });
-  const text = await (await fetch(lic.playlistUrl)).text();
+  const text = await (await fetch(absUrl(lic.playlistUrl))).text();
   const p = parsePlaylist(text);
-  const keyRes = await fetch(p.keyUrl);
+  const keyRes = await fetch(absUrl(p.keyUrl));
   if (!keyRes.ok) throw new Error('دسترسی شما به این فایل پایان یافته است');
   const key = new Uint8Array(await keyRes.arrayBuffer());
   if (key.length !== 16) throw new Error('کلید نامعتبر است');
@@ -57,7 +58,7 @@ export async function download(bookId: string, type: 'audio' | 'video', title: s
   if (!dir.exists) dir.create({ intermediates: true });
   let bytes = 0;
   for (let i = 0; i < p.segmentUrls.length; i++) {
-    const f = await File.downloadFileAsync(p.segmentUrls[i], new File(dir, p.segmentNames[i]), { idempotent: true });
+    const f = await File.downloadFileAsync(absUrl(p.segmentUrls[i]), new File(dir, p.segmentNames[i]), { idempotent: true });
     bytes += f.size ?? 0;
     onProgress(Math.round(((i + 1) / p.segmentUrls.length) * 100));
   }

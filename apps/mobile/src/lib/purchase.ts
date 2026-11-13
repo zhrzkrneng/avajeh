@@ -5,7 +5,7 @@
  */
 import * as WebBrowser from 'expo-web-browser';
 import { api } from './api';
-import { STORE } from './config';
+import { absUrl, STORE } from './config';
 import { BuyItem, BuyResult, StoreCheckout } from './billing';
 import { bazaarNative, myketNative } from './billing-native';
 
@@ -24,7 +24,7 @@ export function storeCheckout(): StoreCheckout | null {
 
 /** پرداخت با درگاه (نسخه‌ی مستقیم): صفحه‌ی درگاه در مرورگر امن داخل اپ؛ نتیجه همیشه از سرور خوانده می‌شود، نه از آدرس بازگشت. */
 export async function payInBrowser(redirectUrl: string) {
-  await WebBrowser.openAuthSessionAsync(redirectUrl, RETURN_URL);
+  await WebBrowser.openAuthSessionAsync(absUrl(redirectUrl), RETURN_URL);
 }
 
 /** خرید اشتراک: در نسخه‌ی مستقیم با زرین‌پال، در نسخه‌های فروشگاهی با پرداخت فروشگاه. */

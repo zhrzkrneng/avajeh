@@ -6,6 +6,11 @@ export const API_URL = process.env.EXPO_PUBLIC_API_URL ?? 'http://localhost:4000
 export const API_ORIGIN = API_URL.replace(/\/api\/v1\/?$/, '');
 /** وب‌سایت، برای تکمیل خرید در مرورگر */
 export const WEB_URL = process.env.EXPO_PUBLIC_WEB_URL ?? 'http://localhost:3000';
+/**
+ * آدرسی که سرور به‌صورت نسبی می‌دهد (حالت نمایشی، مثلاً /api/v1/stream/...) روی گوشی باید کامل شود؛
+ * در نسخه‌ی وب نسبی می‌ماند و آدرس‌های کامل دست نمی‌خورند.
+ */
+export const absUrl = (u: string) => (u.startsWith('/') ? `${API_ORIGIN}${u}` : u);
 /** اگر آدرس از CDN (کامل) باشد همان، وگرنه روی مبدأ API */
 export const assetUrl = (p: string | null | undefined) => (p ? (/^https?:\/\//.test(p) ? p : `${API_ORIGIN}${p}`) : null);
 

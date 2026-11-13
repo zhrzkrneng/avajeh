@@ -1,0 +1,67 @@
+# اجرای آواژه روی رایانه‌ی خودتان (فقط برای دیدن و آزمودن؛ نه برای انتشار).
+# اجرا از ریشه‌ی مخزن:  docker compose -f deploy/local/docker-compose.yml up -d --build
+# سایت: http://localhost:8080   اپ (نسخه‌ی وب): http://localhost:8090   راهنما: docs/local/README.md
+# حالت نمایشی: پیامک واقعی نیست (کد روی صفحه)، درگاه پرداخت آزمایشی است، داده‌ها نمونه‌اند.
+name: avajeh-local
+
+x-api-env: &api-env
+  NODE_ENV: development
+  DEMO_MODE: "true"
+  DATABASE_URL: postgres://avajeh:avajeh-local@db:5432/avajeh
+  STORAGE_DIR: /data/storage
+  PAYMENT_GATEWAY: dev
+  SMS_PROVIDER: console
+  TRUST_PROXY: "1"
+  # رمزهای ثابت فقط برای رایانه‌ی خودتان؛ هرگز روی سرور واقعی استفاده نشود
+  JWT_SECRET: local-only-jwt-secret-not-for-production
+  OTP_SECRET: local-only-otp-secret-not-for-production
+  MEDIA_KEY_SECRET: local-only-media-key-secret-not-for-production-0000
+  API_PUBLIC_URL: http://localhost:8080
+  WEB_ORIGIN: http://localhost:8080
+
+services:
+  db:
+    image: ${POSTGRES_IMAGE:-postgres:16-alpine}
+    environment: { POSTGRES_DB: avajeh, POSTGRES_USER: avajeh, POSTGRES_PASSWORD: avajeh-local }
+    volumes: [ "pgdata:/var/lib/postgresql/data" ]
+    healthcheck: { test: ["CMD-SHELL", "pg_isready -U avajeh -d avajeh"], interval: 5s, timeout: 5s, retries: 20 }
+
+  api:
+    image: avajeh-local-api
+    build: { context: ../.., dockerfile: deploy/Dockerfile.api, args: { NODE_IMAGE: "${NODE_IMAGE:-node:22-bookworm-slim}", NPM_REGISTRY: "${NPM_REGISTRY:-https://registry.npmjs.org/}" } }
+    environment: *api-env
+    volumes: [ "storage:/data/storage" ]
+    depends_on: { db: { condition: service_healthy } }
+
+  web:
+    image: avajeh-local-web
+    build: { context: ../.., dockerfile: deploy/Dockerfile.web, args: { NODE_IMAGE: "${NODE_IMAGE:-node:22-bookworm-slim}", NPM_REGISTRY: "${NPM_REGISTRY:-https://registry.npmjs.org/}", NEXT_PUBLIC_API_URL: /api/v1, NEXT_PUBLIC_SITE_URL: "http://localhost:8080" } }
+    environment: { API_INTERNAL_URL: "http://api:4000/api/v1" }
+    depends_on: [ api ]
+
+  app:
+    image: avajeh-local-app
+    build: { context: ../.., dockerfile: deploy/local/Dockerfile.app, args: { NODE_IMAGE: "${NODE_IMAGE:-node:22-bookworm-slim}", NPM_REGISTRY: "${NPM_REGISTRY:-https://registry.npmjs.org/}" } }
+
+  # یک درگاه برای سایت و API (۸۰۸۰) و یکی برای نسخه‌ی وب اپ و API (۸۰۹۰)
+  proxy:
+    image: ${CADDY_IMAGE:-caddy:2-alpine}
+    ports: [ "8080:8080", "8090:8090" ]
+    volumes: [ "./Caddyfile:/etc/caddy/Caddyfile:ro" ]
+    depends_on: [ web, api, app ]
+
+  # یک بار: کتاب‌های نمونه و حساب مدیر ۰۹۱۲۰۰۰۰۰۰۰ (اگر از قبل کتابی باشد کاری نمی‌کند)
+  seed:
+    image: avajeh-local-api
+    environment: *api-env
+    working_dir: /app/apps/api
+    command: ["node", "seed-demo.mjs"]
+    volumes:
+      - ./seed-demo.mjs:/app/apps/api/seed-demo.mjs:ro
+      - ../../apps/api/test/fixtures:/fixtures:ro
+    depends_on: { api: { condition: service_healthy } }
+    restart: "no"
+
+volumes:
+  pgdata:
+  storage:
