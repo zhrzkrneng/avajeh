@@ -1,0 +1,88 @@
+# انتشار خودکار آواژه روی سرور — راهنما: docs/deploy/README.md بخش «انتشار خودکار از GitHub»
+# فقط وقتی اجرا می‌شود که آزمون‌های CI روی شاخه‌ی main قبول شده باشند (یا با اجرای دستی).
+# اطلاعات اتصال فقط در Settings → Secrets and variables → Actions نگه داشته می‌شود:
+#   DEPLOY_HOST (آدرس IP یا نام سرور)  DEPLOY_USER (پیش‌فرض deploy)  DEPLOY_SSH_KEY (کلید خصوصی)
+#   DEPLOY_KNOWN_HOSTS (اثر انگشت سرور، خروجی ssh-keyscan)  DEPLOY_PORT (اختیاری، پیش‌فرض 22)
+#   DEPLOY_PATH (اختیاری، پیش‌فرض /opt/avajeh)  DEPLOY_URL (اختیاری، مثلاً https://avajeh.ir برای بررسی پایانی)
+name: Deploy
+
+on:
+  workflow_run:
+    workflows: [CI]
+    types: [completed]
+    branches: [main]
+  workflow_dispatch:
+
+# دو انتشار هم‌زمان نه؛ انتشار در حال اجرا نیمه‌کاره رها نمی‌شود
+concurrency:
+  group: deploy-production
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    name: انتشار روی سرور
+    if: github.event_name == 'workflow_dispatch' || github.event.workflow_run.conclusion == 'success'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 40
+    environment: production
+    env:
+      HOST: ${{ secrets.DEPLOY_HOST }}
+      USER_NAME: ${{ secrets.DEPLOY_USER || 'deploy' }}
+      PORT: ${{ secrets.DEPLOY_PORT || '22' }}
+      BASE: ${{ secrets.DEPLOY_PATH || '/opt/avajeh' }}
+      URL: ${{ secrets.DEPLOY_URL }}
+      SHA: ${{ github.event.workflow_run.head_sha || github.sha }}
+    steps:
+      - name: بررسی تنظیمات
+        id: cfg
+        env:
+          KEY: ${{ secrets.DEPLOY_SSH_KEY }}
+          KNOWN: ${{ secrets.DEPLOY_KNOWN_HOSTS }}
+        run: |
+          if [ -z "$HOST" ] || [ -z "$KEY" ] || [ -z "$KNOWN" ]; then
+            echo "::notice::اطلاعات سرور هنوز در Secrets تنظیم نشده (DEPLOY_HOST، DEPLOY_SSH_KEY، DEPLOY_KNOWN_HOSTS)؛ انتشار رد شد."
+            echo "ready=false" >> "$GITHUB_OUTPUT"
+          else
+            echo "ready=true" >> "$GITHUB_OUTPUT"
+          fi
+
+      - uses: actions/checkout@v5
+        if: steps.cfg.outputs.ready == 'true'
+        with: { ref: "${{ env.SHA }}" }
+
+      - name: آماده‌سازی SSH (کلید فقط در حافظه‌ی همین اجرا؛ اثر انگشت سرور ثابت)
+        if: steps.cfg.outputs.ready == 'true'
+        env:
+          KEY: ${{ secrets.DEPLOY_SSH_KEY }}
+          KNOWN: ${{ secrets.DEPLOY_KNOWN_HOSTS }}
+        run: |
+          install -d -m 700 ~/.ssh
+          printf '%s\n' "$KEY" > ~/.ssh/id_deploy && chmod 600 ~/.ssh/id_deploy
+          printf '%s\n' "$KNOWN" > ~/.ssh/known_hosts && chmod 644 ~/.ssh/known_hosts
+          printf 'Host target\n  HostName %s\n  User %s\n  Port %s\n  IdentityFile ~/.ssh/id_deploy\n  IdentitiesOnly yes\n  StrictHostKeyChecking yes\n  ServerAliveInterval 30\n' "$HOST" "$USER_NAME" "$PORT" > ~/.ssh/config
+
+      - name: فرستادن کد نسخه به سرور
+        if: steps.cfg.outputs.ready == 'true'
+        run: |
+          REL="${SHA::12}"
+          echo "REL=$REL" >> "$GITHUB_ENV"
+          ssh target "mkdir -p '$BASE/releases/$REL'"
+          rsync -az --delete \
+            --exclude .git --exclude node_modules --exclude '.next' --exclude dist \
+            --exclude apps/mobile --exclude design --exclude e2e \
+            --exclude deploy/.env --exclude deploy/certs --exclude deploy/backups \
+            ./ "target:$BASE/releases/$REL/"
+
+      - name: به‌روزرسانی (پشتیبان ← ساخت ← بررسی سلامت ← در صورت شکست برگشت خودکار)
+        if: steps.cfg.outputs.ready == 'true'
+        run: ssh target "DEPLOY_PATH='$BASE' bash '$BASE/releases/$REL/deploy/server-update.sh' '$REL'"
+
+      - name: بررسی پایانی از بیرون
+        if: steps.cfg.outputs.ready == 'true' && env.URL != ''
+        run: |
+          for i in 1 2 3 4 5 6; do curl -fsS --max-time 10 "$URL/api/v1/health" && exit 0; sleep 10; done
+          echo "::error::سایت از بیرون پاسخ نداد: $URL"; exit 1
+
+      - name: پاک کردن کلید
+        if: always()
+        run: rm -f ~/.ssh/id_deploy

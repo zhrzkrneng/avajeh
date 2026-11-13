@@ -1,0 +1,30 @@
+# ایمیج وب‌سایت آواژه (Next.js، خروجی standalone).
+# NEXT_PUBLIC_API_URL هنگام ساخت در کد قرار می‌گیرد؛ پس از تغییر دامنه باید دوباره ساخته شود.
+ARG NODE_IMAGE=node:22-bookworm-slim
+
+FROM ${NODE_IMAGE} AS build
+ARG NPM_REGISTRY=https://registry.npmjs.org/
+ARG NEXT_PUBLIC_API_URL
+ARG NEXT_PUBLIC_SITE_URL
+ENV NEXT_PUBLIC_API_URL=${NEXT_PUBLIC_API_URL} NEXT_PUBLIC_SITE_URL=${NEXT_PUBLIC_SITE_URL} NEXT_TELEMETRY_DISABLED=1
+WORKDIR /app
+COPY package.json package-lock.json tsconfig.base.json ./
+COPY packages/shared/package.json packages/shared/
+COPY apps/api/package.json apps/api/
+COPY apps/web/package.json apps/web/
+RUN npm config set registry "$NPM_REGISTRY" && npm ci -w @avajeh/shared -w @avajeh/web --include-workspace-root=false --no-audit --no-fund
+COPY packages/shared packages/shared
+COPY apps/web apps/web
+RUN test -n "$NEXT_PUBLIC_API_URL" || (echo "NEXT_PUBLIC_API_URL لازم است" && exit 1)
+RUN npm run build -w @avajeh/shared && npm run build -w @avajeh/web
+
+FROM ${NODE_IMAGE}
+ENV NODE_ENV=production NEXT_TELEMETRY_DISABLED=1 PORT=3000 HOSTNAME=0.0.0.0
+WORKDIR /app
+COPY --from=build --chown=node:node /app/apps/web/.next/standalone ./
+COPY --from=build --chown=node:node /app/apps/web/.next/static apps/web/.next/static
+COPY --from=build --chown=node:node /app/apps/web/public apps/web/public
+USER node
+EXPOSE 3000
+HEALTHCHECK --interval=30s --timeout=5s --start-period=20s --retries=3 CMD node -e "fetch('http://127.0.0.1:3000/').then(r=>process.exit(r.status<500?0:1)).catch(()=>process.exit(1))"
+CMD ["node", "apps/web/server.js"]

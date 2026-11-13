@@ -1,0 +1,160 @@
+{
+  "v": 3,
+  "createdOnFiles": {
+    "v": 1,
+    "at": "2026-11-12T12:30:00Z"
+  },
+  "title": "آواژه — طراحی UI/UX",
+  "launch": {
+    "view": "canvas"
+  },
+  "pages": [],
+  "boards": {
+    "Main.dc.html": {
+      "x": 0,
+      "y": 0,
+      "w": 1440,
+      "h": 2400,
+      "title": "۱. سیستم طراحی",
+      "expand": "fill"
+    },
+    "Home.dc.html": {
+      "x": 1520,
+      "y": 0,
+      "w": 1440,
+      "h": 2300,
+      "title": "۲. صفحه اصلی",
+      "expand": "fill"
+    },
+    "Book.dc.html": {
+      "x": 3040,
+      "y": 0,
+      "w": 1440,
+      "h": 1900,
+      "title": "۳. صفحه کتاب (انتخاب بسته)",
+      "expand": "fill",
+      "is_interactive": true
+    },
+    "Checkout.dc.html": {
+      "x": 0,
+      "y": 2720,
+      "w": 1440,
+      "h": 1000,
+      "title": "۴. سبد خرید و پرداخت",
+      "expand": "fill",
+      "is_interactive": true
+    },
+    "Library.dc.html": {
+      "x": 1520,
+      "y": 2720,
+      "w": 1440,
+      "h": 1300,
+      "title": "۵. کتابخانه من و پخش‌کننده",
+      "expand": "fill"
+    },
+    "Admin.dc.html": {
+      "x": 3040,
+      "y": 2720,
+      "w": 1440,
+      "h": 1700,
+      "title": "۶. پنل ادمین",
+      "expand": "fill"
+    },
+    "Subscription.dc.html": {
+      "x": 0,
+      "y": 4840,
+      "w": 1440,
+      "h": 1300,
+      "title": "۷. عضویت و اشتراک",
+      "expand": "fill"
+    },
+    "Mobile.dc.html": {
+      "x": 1520,
+      "y": 4840,
+      "w": 940,
+      "h": 960,
+      "title": "۸. اپلیکیشن موبایل"
+    },
+    "MobilePurchase.dc.html": {
+      "x": 0,
+      "y": 6300,
+      "w": 1880,
+      "h": 1000,
+      "title": "۹. خرید داخل اپ (زرین‌پال / بازار و مایکت)"
+    },
+    "AdminOps.dc.html": {
+      "x": 2000,
+      "y": 6300,
+      "w": 1440,
+      "h": 4600,
+      "title": "۱۰. پنل ادمین: داشبورد، سفارش‌ها، کاربران، طرح‌ها و فروشگاه‌ها"
+    },
+    "Legal.dc.html": {
+      "x": 3520,
+      "y": 6300,
+      "w": 1520,
+      "h": 3000,
+      "title": "۱۱. صفحه‌های حقوقی و تماس"
+    },
+    "InfoPages.dc.html": {
+      "x": 5120,
+      "y": 6300,
+      "w": 1520,
+      "h": 3400,
+      "title": "۱۲. راهنما، درباره و همکاری"
+    }
+  },
+  "order": [
+    "Main.dc.html",
+    "Home.dc.html",
+    "Book.dc.html",
+    "Checkout.dc.html",
+    "Library.dc.html",
+    "Admin.dc.html",
+    "Subscription.dc.html",
+    "Mobile.dc.html",
+    "MobilePurchase.dc.html",
+    "AdminOps.dc.html",
+    "Legal.dc.html",
+    "InfoPages.dc.html"
+  ],
+  "notes": {
+    "row1": {
+      "x": 0,
+      "y": -320,
+      "text": "سیستم طراحی و صفحات مشتری",
+      "kind": "title1",
+      "maxW": 4480
+    },
+    "row2": {
+      "x": 0,
+      "y": 2400,
+      "text": "خرید، کتابخانه و پنل مدیریت",
+      "kind": "title1",
+      "maxW": 4480
+    },
+    "row3": {
+      "x": 0,
+      "y": 4520,
+      "text": "فاز اول: اشتراک ماهانه و اپلیکیشن موبایل",
+      "kind": "title1",
+      "maxW": 2460
+    },
+    "data": {
+      "x": 4600,
+      "y": 0,
+      "w": 360,
+      "text": "همه‌ی نام‌ها، قیمت‌ها و اعداد این طرح «داده‌ی نمونه» هستند و فقط برای نمایش چیدمان آمده‌اند. جلدها با CSS ساخته شده‌اند تا بعداً با تصویر واقعی جلد از پنل ادمین جایگزین شوند.",
+      "fill": "orange",
+      "size": "m"
+    },
+    "row4": {
+      "x": 0,
+      "y": 6180,
+      "text": "خرید داخل اپ",
+      "kind": "title1",
+      "maxW": 6640
+    }
+  },
+  "designSystems": []
+}

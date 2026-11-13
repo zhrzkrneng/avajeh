@@ -1,0 +1,86 @@
+# استقرار آواژه روی یک سرور: پایگاه داده + API + وب + Caddy (HTTPS).
+# اجرا از ریشه‌ی مخزن:  docker compose -f deploy/docker-compose.yml up -d --build
+# همه‌ی تنظیمات در deploy/.env (نمونه: deploy/.env.production.example). راهنما: docs/deploy/README.md
+name: avajeh
+
+x-logging: &logging
+  driver: json-file
+  options: { max-size: "20m", max-file: "5" }   # چرخش لاگ تا دیسک پر نشود
+
+services:
+  db:
+    image: ${POSTGRES_IMAGE:-postgres:16-alpine}
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: avajeh
+      POSTGRES_USER: avajeh
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?POSTGRES_PASSWORD را در deploy/.env بگذارید}
+    volumes: [ "pgdata:/var/lib/postgresql/data" ]
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U avajeh -d avajeh"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+    logging: *logging
+    # پورت پایگاه داده عمداً بیرون باز نمی‌شود
+
+  api:
+    image: avajeh-api:latest
+    build:
+      context: ..
+      dockerfile: deploy/Dockerfile.api
+      args:
+        NODE_IMAGE: ${NODE_IMAGE:-node:22-bookworm-slim}
+        NPM_REGISTRY: ${NPM_REGISTRY:-https://registry.npmjs.org/}
+    restart: unless-stopped
+    env_file: .env
+    environment:
+      NODE_ENV: production
+      DATABASE_URL: postgres://avajeh:${POSTGRES_PASSWORD}@db:5432/avajeh
+      STORAGE_DIR: /data/storage
+      # یک پروکسی (Caddy) جلوی API است؛ برای محدودیت درخواست بر اساس IP واقعی کاربر
+      TRUST_PROXY: "1"
+      API_PUBLIC_URL: https://${SITE_DOMAIN:?SITE_DOMAIN را در deploy/.env بگذارید}
+      WEB_ORIGIN: https://${SITE_DOMAIN}
+    volumes: [ "storage:/data/storage" ]
+    depends_on: { db: { condition: service_healthy } }
+    logging: *logging
+
+  web:
+    image: avajeh-web:latest
+    build:
+      context: ..
+      dockerfile: deploy/Dockerfile.web
+      args:
+        NODE_IMAGE: ${NODE_IMAGE:-node:22-bookworm-slim}
+        NPM_REGISTRY: ${NPM_REGISTRY:-https://registry.npmjs.org/}
+        NEXT_PUBLIC_API_URL: https://${SITE_DOMAIN}/api/v1
+        # آدرس سایت برای نقشه‌ی سایت، robots.txt و آدرس‌های canonical
+        NEXT_PUBLIC_SITE_URL: https://${SITE_DOMAIN}
+    restart: unless-stopped
+    environment:
+      # صفحه‌هایی که روی سرور ساخته می‌شوند، API را از شبکه‌ی داخلی می‌خوانند
+      API_INTERNAL_URL: http://api:4000/api/v1
+    depends_on: [ api ]
+    logging: *logging
+
+  caddy:
+    image: ${CADDY_IMAGE:-caddy:2-alpine}
+    restart: unless-stopped
+    ports: [ "80:80", "443:443" ]
+    environment:
+      SITE_DOMAIN: ${SITE_DOMAIN}
+      CADDY_TLS: ${CADDY_TLS:?CADDY_TLS را در deploy/.env بگذارید (ایمیل، internal یا مسیر گواهی)}
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - ./certs:/certs:ro
+      - caddy_data:/data
+      - caddy_config:/config
+    depends_on: [ web, api ]
+    logging: *logging
+
+volumes:
+  pgdata:
+  storage:
+  caddy_data:
+  caddy_config:

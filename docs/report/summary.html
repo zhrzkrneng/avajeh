@@ -1,0 +1,124 @@
+<!doctype html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>گزارش پروژه آواژه</title>
+<link href="https://fonts.googleapis.com/css2?family=Lalezar&family=Vazirmatn:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+:root{--violet:#7C3AED;--violet-dark:#5B21B6;--violet-soft:#F3EEFF;--ink:#2D3036;--gray:#5F6368;--border:#E6E6EA;--bg:#F6F5F9;--coral-dark:#B93A17;--coral-soft:#FFEDE6;--teal:#0F766E;--teal-soft:#E0F5F2;--ok:#15803D;--ok-soft:#DCFCE7}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:Vazirmatn,Tahoma,sans-serif;line-height:2;font-size:16px}
+main{max-width:960px;margin:0 auto;padding:32px 16px 64px;display:flex;flex-direction:column;gap:22px}
+h1,h2{font-family:Lalezar,Vazirmatn,sans-serif;font-weight:400;margin:0;line-height:1.5}
+h1{font-size:clamp(30px,5vw,42px)}h2{font-size:26px}h3{margin:0;font-size:17px}
+p{margin:0}.muted{color:var(--gray)}
+.card{background:#fff;border:1px solid var(--border);border-radius:18px;padding:22px;display:flex;flex-direction:column;gap:12px}
+.hero{background:var(--violet-dark);color:#fff;border:0}.hero .muted{color:#EDE9FE}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:12px}
+.stat{background:var(--violet-soft);border-radius:14px;padding:14px}.stat b{display:block;font-size:26px;color:var(--violet-dark)}
+table{width:100%;border-collapse:collapse;font-size:15px}td,th{text-align:right;padding:9px 8px;border-bottom:1px solid var(--border);vertical-align:top}th{color:var(--gray);font-weight:500}
+.wrap{overflow-x:auto}
+.tag{display:inline-block;font-size:13px;font-weight:700;padding:2px 10px;border-radius:999px;white-space:nowrap}
+.ok{background:var(--ok-soft);color:#166534}.wait{background:var(--coral-soft);color:var(--coral-dark)}.note{background:var(--teal-soft);color:var(--teal)}
+ul{margin:0;padding-right:20px}li{margin:2px 0}
+code{direction:ltr;unicode-bidi:isolate;background:#F0F0F3;border-radius:6px;padding:0 6px;font-size:14px}
+</style>
+</head>
+<body>
+<main>
+<section class="card hero">
+<h1>گزارش پروژه‌ی آواژه</h1>
+<p class="muted">فروشگاه کتاب صوتی و ویدیویی · وضعیت در ۱۴۰۵/۰۸/۲۱ · مخزن: <code>zhrzkrneng/avajeh</code></p>
+<p>فاز ۱ از طراحی تا پیاده‌سازی انجام و آزموده شده است. برای بهره‌برداری واقعی فقط چند حساب و تصمیم از طرف مالک پروژه باقی مانده است.</p>
+</section>
+
+<section class="grid" aria-label="آمار">
+<div class="stat"><b>۳۳</b>تست سرتاسری سرور، همه موفق</div>
+<div class="stat"><b>۱۳</b>تست ابزارها و منطق آفلاین اپ</div>
+<div class="stat"><b>۳</b>محصول: سرور، وب‌سایت، اپ موبایل</div>
+<div class="stat"><b>۰</b>استفاده از پایتون (طبق قانون پروژه)</div>
+</section>
+
+<section class="card">
+<h2>محصول چه می‌کند</h2>
+<ul>
+<li>فروش کتاب دیجیتال: هر کتاب <strong>یک فایل صوتی و یک ویدیو</strong>؛ دو بسته‌ی «فقط صوتی» و «صوتی + تصویری» با قیمت جدا؛ ارتقا با پرداخت مابه‌التفاوت.</li>
+<li><strong>عضویت:</strong> یک‌ماهه ۳۰۰٬۰۰۰، ۶ ماهه ۱٬۵۰۰٬۰۰۰ و یک‌ساله ۲٬۰۰۰٬۰۰۰ تومان؛ ماهانه ۲۰ کتاب با صوت و ویدیو؛ سهمیه منتقل نمی‌شود.</li>
+<li><strong>پیش‌نمایش کوتاه</strong> رایگان؛ فایل کامل فقط پس از پرداخت باز می‌شود.</li>
+<li><strong>دانلود فقط رمزگذاری‌شده</strong> در سایت و اپ؛ هیچ فایل MP3/MP4 قابل کپی ساخته نمی‌شود.</li>
+<li>پنل ادمین: کتاب‌ها، بارگذاری جلد و فایل‌ها، دو قیمت، تخفیف، انتشار، دسته‌ها، کدهای تخفیف.</li>
+</ul>
+</section>
+
+<section class="card">
+<h2>آنچه ساخته شد</h2>
+<div class="wrap"><table>
+<thead><tr><th>بخش</th><th>جزئیات</th><th>وضعیت</th></tr></thead>
+<tbody>
+<tr><td>طراحی UI/UX</td><td>سیستم طراحی (بنفش، نوک‌مدادی، فیلی، مرجانی، فیروزه‌ای؛ لاله‌زار و وزیرمتن)، ۸ صفحه‌ی طرح، آرشیو فارسی</td><td><span class="tag ok">انجام شد</span></td></tr>
+<tr><td>سرور (API)</td><td>NestJS، PostgreSQL؛ ورود با کد پیامکی؛ کاتالوگ؛ سبد، سفارش، کد تخفیف، اشتراک و سهمیه</td><td><span class="tag ok">انجام شد</span></td></tr>
+<tr><td>پخش امن</td><td>رمزگذاری AES-128، کلید جدا برای هر فایل، بررسی دسترسی در هر درخواست کلید، ویدیو در سه کیفیت ۳۶۰/۴۸۰/۷۲۰p</td><td><span class="tag ok">انجام شد</span></td></tr>
+<tr><td>وب‌سایت</td><td>Next.js راست‌چین؛ فروشگاه، خرید، کتابخانه، پخش‌کننده با واترمارک، دانلود آفلاین، پنل ادمین</td><td><span class="tag ok">انجام شد</span></td></tr>
+<tr><td>اپ موبایل</td><td>Expo برای اندروید و iOS با همان امکانات؛ کلیدها در حافظه‌ی امن گوشی؛ نسخه‌های فروشگاهی</td><td><span class="tag note">ساخته شد؛ آزمون روی گوشی مانده</span></td></tr>
+<tr><td>فضای ابری و CDN</td><td>سازگار با S3 (مثلاً ابرآروان)؛ تکه‌های رمزشده و جلدها روی CDN، کلیدها فقط روی سرور</td><td><span class="tag note">آماده؛ منتظر حساب</span></td></tr>
+<tr><td>درگاه زرین‌پال</td><td>اتصال نسخه‌ی ۴، تأیید سمت سرور، مبلغ به ریال</td><td><span class="tag note">آماده؛ منتظر مرچنت‌کد</span></td></tr>
+<tr><td>پیامک کاوه‌نگار</td><td>ارسال کد ورود با قالب تأیید</td><td><span class="tag note">آماده؛ منتظر کلید API</span></td></tr>
+</tbody>
+</table></div>
+</section>
+
+<section class="card">
+<h2>امنیت محتوا</h2>
+<ul>
+<li>فایل خام هیچ آدرس عمومی ندارد؛ نوع فایل از محتوای واقعی آن تشخیص داده می‌شود.</li>
+<li>لینک پخش امضاشده و موقت؛ با پایان اشتراک پخش فوراً قطع می‌شود.</li>
+<li>دانلود آفلاین: رمزشده، با سقف ۳ دستگاه و مجوز ۳۰ روزه‌ی قابل تمدید.</li>
+<li>پرداخت فقط با استعلام سمت سرور تأیید می‌شود؛ جعل یا تکرار بازگشت از درگاه آزموده و رد شده است.</li>
+<li>واترمارک متحرک شماره‌ی نیمه‌پوشیده‌ی کاربر روی ویدیو.</li>
+</ul>
+<p class="muted"><strong>محدودیت صادقانه:</strong> هیچ روشی جلوی ضبط صفحه یا صدا را کامل نمی‌گیرد. این روش‌ها کپی ساده را ناممکن و نشت را قابل ردیابی می‌کنند. محافظت قوی‌تر (DRM تجاری) هزینه‌دار است.</p>
+</section>
+
+<section class="card">
+<h2>آنچه از مالک پروژه لازم است</h2>
+<div class="wrap"><table>
+<thead><tr><th>کار</th><th>چرا</th><th>وضعیت</th></tr></thead>
+<tbody>
+<tr><td>پرسش از بازار و مایکت</td><td>آیا حالت «خرید فقط در سایت، اپ فقط برای پخش» را می‌پذیرند؟ (بازار برای اشتراک لینک پرداخت بیرونی را مجاز نمی‌داند)</td><td><span class="tag wait">منتظر شما</span></td></tr>
+<tr><td>حساب زرین‌پال و اینماد</td><td>مرچنت‌کد برای پرداخت واقعی</td><td><span class="tag wait">منتظر شما</span></td></tr>
+<tr><td>حساب کاوه‌نگار</td><td>کلید API و ساخت قالب پیامک تأیید</td><td><span class="tag wait">منتظر شما</span></td></tr>
+<tr><td>آزمون اپ روی گوشی</td><td>طبق <code>docs/mobile-device-test.md</code>؛ مهم‌ترین مورد پخش آفلاین در آیفون</td><td><span class="tag wait">منتظر شما</span></td></tr>
+<tr><td>سرور، دامنه و فضای ابری</td><td>برای راه‌اندازی عمومی سایت</td><td><span class="tag wait">منتظر شما</span></td></tr>
+<tr><td>مجوز محتوا</td><td>شناسه‌ی الکترونیکی محتوای دیجیتال (وزارت ارشاد) برای انتشار در بازار</td><td><span class="tag wait">منتظر شما</span></td></tr>
+</tbody>
+</table></div>
+</section>
+
+<section class="card">
+<h2>هزینه‌هایی که باید استعلام شوند</h2>
+<p class="muted">عمداً عدد نیامده است؛ تعرفه‌ها مدام تغییر می‌کنند و منبع به‌روز در دسترس نبود.</p>
+<ul>
+<li>سرور (پردازش ویدیو به پردازنده‌ی قوی نیاز دارد) و دامنه</li>
+<li>فضای ابری و ترافیک CDN (ویدیو در سه کیفیت حدود ۱٫۶ برابر حجم تک‌کیفیت)</li>
+<li>هر پیامک کاوه‌نگار</li>
+<li>کارمزد زرین‌پال</li>
+<li>کمیسیون بازار/مایکت (اگر پرداخت درون‌برنامه‌ای لازم شود)</li>
+<li>حساب Expo برای ساخت اپ (طرح رایگان دارد) و در صورت نیاز حساب توسعه‌دهنده‌ی اپل</li>
+</ul>
+</section>
+
+<section class="card">
+<h2>اسناد پروژه</h2>
+<ul>
+<li><code>CLAUDE.md</code> قوانین و تصمیم‌های تأییدشده</li>
+<li><code>docs/ui/README.md</code> و <code>docs/ui/CHANGELOG.md</code> طراحی و تاریخچه</li>
+<li><code>docs/backend/README.md</code> و <code>docs/backend/CHANGELOG.md</code> معماری و تاریخچه‌ی فنی</li>
+<li><code>docs/decisions/mobile-payments.md</code> تصمیم پرداخت اپ با منابع</li>
+<li><code>docs/mobile-device-test.md</code> چک‌لیست آزمون گوشی</li>
+<li><code>docs/ui/screenshots/</code> تصویر همه‌ی صفحه‌ها</li>
+</ul>
+</section>
+</main>
+</body>
+</html>
