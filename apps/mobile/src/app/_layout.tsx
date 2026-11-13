@@ -6,6 +6,7 @@ import { useFonts, Vazirmatn_400Regular, Vazirmatn_500Medium, Vazirmatn_700Bold 
 import { Lalezar_400Regular } from '@expo-google-fonts/lalezar';
 import { AuthProvider, useAuth } from '@/lib/auth';
 import { storeCheckout } from '@/lib/purchase';
+import { PlayerProvider } from '@/lib/player-context';
 import { Loading } from '@/components/ui';
 import { C, F } from '@/lib/theme';
 
@@ -25,6 +26,7 @@ export default function RootLayout() {
   if (!loaded) return <Loading />;
   return (
     <AuthProvider>
+      <PlayerProvider>
       <StatusBar style="dark" />
       <StoreRecovery />
       <Stack screenOptions={{ headerTitleStyle: { fontFamily: F.bold }, headerTintColor: C.violet, contentStyle: { backgroundColor: C.bg }, headerBackTitle: 'بازگشت' }}>
@@ -36,6 +38,7 @@ export default function RootLayout() {
         <Stack.Screen name="checkout/result" options={{ title: 'نتیجه‌ی پرداخت' }} />
         <Stack.Screen name="player" options={{ title: 'در حال پخش', headerStyle: { backgroundColor: C.charcoal }, headerTintColor: C.white }} />
       </Stack>
+    </PlayerProvider>
     </AuthProvider>
   );
 }

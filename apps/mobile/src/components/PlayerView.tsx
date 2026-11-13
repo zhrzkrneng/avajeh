@@ -1,6 +1,7 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useState } from 'react';
 import { StyleSheet, Text, View } from 'react-native';
-import { useVideoPlayer, VideoView, VideoSource } from 'expo-video';
+import { VideoView } from 'expo-video';
+import { usePlayer } from '@/lib/player-context';
 import { useEvent } from 'expo';
 import { toPersianDigits } from '@avajeh/shared';
 import { BookCover } from './BookCover';
@@ -21,35 +22,15 @@ const fmt = (s: number) => {
  */
 const SPOTS = [{ top: '8%', right: '6%' }, { bottom: '14%', left: '6%' }, { top: '42%', left: '28%' }, { bottom: '10%', right: '8%' }, { top: '12%', left: '10%' }] as const;
 
-export function PlayerView({ source, type, title, coverUrl, startAt = 0, onProgress, watermark }: { source: VideoSource; type: 'audio' | 'video'; title: string; coverUrl: string | null; startAt?: number; onProgress?: (s: number) => void; watermark?: string }) {
+export function PlayerView({ type, title, coverUrl, watermark }: { type: 'audio' | 'video'; title: string; coverUrl: string | null; watermark?: string }) {
   const [spot, setSpot] = useState(0);
   useEffect(() => { if (!watermark) return; const t = setInterval(() => setSpot((x) => (x + 1) % SPOTS.length), 20_000); return () => clearInterval(t); }, [watermark]);
-  const player = useVideoPlayer(source, (p) => {
-    p.timeUpdateEventInterval = 1;
-    p.staysActiveInBackground = true;
-    p.showNowPlayingNotification = true;
-  });
+  // پخش‌کننده‌ی مشترک اپ؛ ذخیره‌ی محل توقف، سرعت و زمان‌سنج خواب در PlayerProvider است
+  const { player, speed, setSpeed, sleepMin, setSleepMin } = usePlayer();
   const { isPlaying } = useEvent(player, 'playingChange', { isPlaying: player.playing });
   const { status, error } = useEvent(player, 'statusChange', { status: player.status });
-  const time = useEvent(player, 'timeUpdate', { currentTime: 0, currentLiveTimestamp: null, currentOffsetFromLive: null, bufferedPosition: 0 });
+  const time = useEvent(player, 'timeUpdate', { currentTime: player.currentTime, currentLiveTimestamp: null, currentOffsetFromLive: null, bufferedPosition: 0 });
   const now = time?.currentTime ?? 0;
-  const [speed, setSpeed] = useState(1);
-  const [sleepMin, setSleepMin] = useState(0);
-  const seeked = useRef(false);
-  const lastSaved = useRef(0);
-
-  useEffect(() => { if (status === 'readyToPlay' && !seeked.current && startAt > 0) { player.currentTime = startAt; seeked.current = true; } }, [status, startAt, player]);
-  useEffect(() => { player.playbackRate = speed; }, [speed, player]);
-  useEffect(() => {
-    const t = now;
-    if (onProgress && Math.abs(t - lastSaved.current) >= 10) { lastSaved.current = t; onProgress(t); }
-  }, [now, onProgress]);
-  useEffect(() => { if (!isPlaying && onProgress && player.currentTime > 0) onProgress(player.currentTime); }, [isPlaying]); // ذخیره هنگام مکث
-  useEffect(() => {
-    if (!sleepMin) return;
-    const t = setTimeout(() => { player.pause(); setSleepMin(0); }, sleepMin * 60_000);
-    return () => clearTimeout(t);
-  }, [sleepMin, player]);
 
   const dur = player.duration || 0;
   const pct = dur > 0 ? Math.min(1, now / dur) : 0;

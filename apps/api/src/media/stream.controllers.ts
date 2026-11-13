@@ -4,7 +4,7 @@ import { promises as fs } from 'node:fs';
 import path from 'node:path';
 import { z } from 'zod';
 import { toPersianDigits } from '@avajeh/shared';
-import { and, asc, eq } from 'drizzle-orm';
+import { and, asc, desc, eq, gt } from 'drizzle-orm';
 import { ZodPipe } from '../common/zod.pipe';
 import { AuthGuard, CurrentUser } from '../auth/auth.guard';
 import { AuthUser } from '../auth/token.service';
@@ -57,6 +57,33 @@ export class StreamController {
     const [pos] = await this.db.select({ p: listeningProgress.positionSeconds }).from(listeningProgress)
       .where(and(eq(listeningProgress.userId, u.id), eq(listeningProgress.mediaId, m.id))).limit(1);
     return { mediaId: m.id, playlistUrl: this.playlistUrl(m.id, token), durationSeconds: m.durationSeconds, position: pos?.p ?? 0 };
+  }
+
+/**
+   * «ادامه‌ی شنیدن»: آخرین فایل‌هایی که کاربر نیمه‌کاره رها کرده و هنوز به آن‌ها دسترسی دارد.
+   * تمام‌شده‌ها (۳۰ ثانیه‌ی پایانی) و شروع‌نشده‌ها (کمتر از ۵ ثانیه) نمایش داده نمی‌شوند.
+   */
+  @Get('me/continue') @UseGuards(AuthGuard)
+  async continueListening(@CurrentUser() u: AuthUser) {
+    const rows = await this.db.select({
+      bookId: books.id, slug: books.slug, title: books.title, coverPath: books.coverPath, coverRemote: books.coverRemote,
+      type: mediaFiles.type, position: listeningProgress.positionSeconds, duration: mediaFiles.durationSeconds, updatedAt: listeningProgress.updatedAt,
+    }).from(listeningProgress)
+      .innerJoin(mediaFiles, eq(mediaFiles.id, listeningProgress.mediaId))
+      .innerJoin(books, eq(books.id, mediaFiles.bookId))
+      .where(and(eq(listeningProgress.userId, u.id), gt(listeningProgress.positionSeconds, 5), eq(books.status, 'published')))
+      .orderBy(desc(listeningProgress.updatedAt)).limit(20);
+    const out = [];
+    const seen = new Set<string>();
+    for (const r of rows) {
+      if (seen.has(r.bookId)) continue; // هر کتاب یک بار (آخرین صوت یا ویدیو)
+      if (r.duration && r.position >= r.duration - 30) continue;
+      if (!(await canAccess(this.access, u.id, r.bookId, r.type))) continue;
+      seen.add(r.bookId);
+      out.push({ bookId: r.bookId, slug: r.slug, title: r.title, coverUrl: this.storage.coverUrl(r.coverPath, r.coverRemote), type: r.type, position: r.position, duration: r.duration, percent: r.duration ? Math.min(99, Math.round((r.position / r.duration) * 100)) : null, updatedAt: r.updatedAt });
+      if (out.length >= 5) break;
+    }
+    return out;
   }
 
   @Put('me/progress/:mediaId') @HttpCode(204) @UseGuards(AuthGuard)

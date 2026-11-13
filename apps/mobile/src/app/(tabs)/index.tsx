@@ -2,7 +2,9 @@ import { useCallback, useState } from 'react';
 import { FlatList, Pressable, RefreshControl, ScrollView, StyleSheet, View } from 'react-native';
 import { router, useFocusEffect } from 'expo-router';
 import { formatToman, toPersianDigits } from '@avajeh/shared';
-import { publicApi } from '@/lib/api';
+import { api, publicApi } from '@/lib/api';
+import { useAuth } from '@/lib/auth';
+import { ContinueCard, ContinueItem } from '@/components/ContinueCard';
 import type { Category, Paged, PublicBook } from '@/lib/types';
 import { BookCard } from '@/components/BookCard';
 import { Btn, Card, ErrorBox, H, Loading, Txt } from '@/components/ui';
@@ -16,18 +18,23 @@ export default function Home() {
   const [plan, setPlan] = useState<Plan | null>(null);
   const [err, setErr] = useState<string | null>(null);
   const [refreshing, setRefreshing] = useState(false);
+  const { me } = useAuth();
+  const [cont, setCont] = useState<ContinueItem[]>([]);
   const load = useCallback(async () => {
     try {
       const [b, c, p] = await Promise.all([publicApi<Paged<PublicBook>>('/books?limit=12'), publicApi<Category[]>('/categories'), publicApi<Plan[]>('/subscription-plans')]);
       setBooks(b.items); setCats(c); setPlan(p.find((x) => x.months === 1) ?? null); setErr(null);
     } catch (e) { setErr((e as Error).message); }
-  }, []);
+    // «ادامه‌ی شنیدن» فقط برای کاربر واردشده؛ خطای آن صفحه‌ی خانه را خراب نمی‌کند
+    if (me) api<ContinueItem[]>('/me/continue').then(setCont).catch(() => setCont([])); else setCont([]);
+  }, [me]);
   useFocusEffect(useCallback(() => { load(); }, [load]));
 
   return (
     <ScrollView style={{ backgroundColor: C.bg }} contentContainerStyle={s.content} refreshControl={<RefreshControl refreshing={refreshing} onRefresh={async () => { setRefreshing(true); await load(); setRefreshing(false); }} />}>
       <H size={30} style={{ marginTop: 8 }}>آواژه</H>
       <Pressable accessibilityRole="button" onPress={() => router.push('/search')} style={s.search}><Txt muted>جستجوی کتاب یا گوینده</Txt></Pressable>
+      {cont[0] && <ContinueCard item={cont[0]} more={cont.length - 1} />}
       <View style={s.hero}>
         <H size={24} style={{ color: C.white }}>بشنو و ببین، هر جا که هستی</H>
         <Txt style={{ color: '#EDE9FE' }}>هر کتاب در دو بسته: فقط صوتی، یا صوتی همراه ویدیو.</Txt>

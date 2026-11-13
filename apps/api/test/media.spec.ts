@@ -111,6 +111,18 @@ describe('پردازش، پخش امن، پیش‌نمایش و دانلود ر�
     await A(http().put(`/api/v1/me/progress/${p.body.mediaId}`), stranger).send({ position: 1 }).expect(403);
     expect((await A(http().post(`/api/v1/me/play/${bookId}`), buyer).send({ type: 'audio' })).body.position).toBe(2);
 
+    // «ادامه‌ی شنیدن»: شروع‌نشده (کمتر از ۵ ثانیه) و تمام‌شده نمایش داده نمی‌شوند؛ کاربر بی‌دسترسی چیزی نمی‌بیند
+    expect((await A(http().get('/api/v1/me/continue'), buyer).expect(200)).body).toEqual([]);
+    await pool.query('UPDATE media_files SET duration_seconds = 600 WHERE id = $1', [p.body.mediaId]); // فایل نمونه چند ثانیه است
+    await A(http().put(`/api/v1/me/progress/${p.body.mediaId}`), buyer).send({ position: 150 }).expect(204);
+    const cont = await A(http().get('/api/v1/me/continue'), buyer).expect(200);
+    expect(cont.body).toEqual([expect.objectContaining({ bookId, type: 'audio', position: 150, duration: 600, percent: 25 })]);
+    expect(cont.body[0].coverUrl).toBeTruthy();
+    expect((await A(http().get('/api/v1/me/continue'), stranger).expect(200)).body).toEqual([]);
+    await A(http().put(`/api/v1/me/progress/${p.body.mediaId}`), buyer).send({ position: 590 }).expect(204);
+    expect((await A(http().get('/api/v1/me/continue'), buyer)).body).toEqual([]);
+    await http().get('/api/v1/me/continue').expect(401);
+
     // توکن‌های دستکاری‌شده، منقضی یا مال فایل دیگر
     const t = new URL(p.body.playlistUrl).searchParams.get('t')!;
     const mid = p.body.mediaId;
