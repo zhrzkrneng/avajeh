@@ -1,5 +1,5 @@
 import { BadRequestException, ConflictException, Inject, Injectable, NotFoundException } from '@nestjs/common';
-import { and, asc, count, desc, eq, ilike, inArray, or, sql, SQL } from 'drizzle-orm';
+import { and, asc, count, desc, eq, ilike, inArray, or, sql, SQL, gt } from 'drizzle-orm';
 import { applyDiscount } from '@avajeh/shared';
 import { DB, Database } from '../db/database';
 import { bookPeople, books, categories, entitlements, mediaFiles, orderItems, people, publishers } from '../db/schema';
@@ -123,13 +123,17 @@ export class CatalogService {
   }
 
   // ---------- عمومی ----------
-  async listPublic(opts: { q?: string; category?: string; page: number; limit: number }) {
+  async listPublic(opts: { q?: string; category?: string; page: number; limit: number; sort?: 'new' | 'bestselling'; discounted?: '1' }) {
     const where: SQL[] = [eq(books.status, 'published')];
     if (opts.q) where.push(or(ilike(books.title, `%${opts.q}%`), sql`exists (select 1 from ${bookPeople} bp join ${people} p on p.id = bp.person_id where bp.book_id = ${books.id} and p.name ilike ${'%' + opts.q + '%'})`)!);
     if (opts.category) where.push(sql`${books.categoryId} = (select id from ${categories} where slug = ${opts.category})`);
+    if (opts.discounted) where.push(gt(books.discountPercent, 0));
+    // پرفروش: تعداد خرید ۳۰ روز اخیر؛ کتابی که فروشی نداشته در این فهرست نمی‌آید
+    const sold = sql<number>`(select count(*) from order_items oi join orders o on o.id = oi.order_id where oi.book_id = "books"."id" and o.status = 'paid' and o.gifted_by is null and o.paid_at > now() - interval '30 days')`;
+    if (opts.sort === 'bestselling') where.push(sql`${sold} > 0`);
     const cond = and(...where);
     const [rows, [{ total }]] = await Promise.all([
-      this.db.select().from(books).where(cond).orderBy(desc(books.publishedAt), desc(books.createdAt)).limit(opts.limit).offset((opts.page - 1) * opts.limit),
+      this.db.select().from(books).where(cond).orderBy(...(opts.sort === 'bestselling' ? [desc(sold)] : []), desc(books.publishedAt), desc(books.createdAt)).limit(opts.limit).offset((opts.page - 1) * opts.limit),
       this.db.select({ total: count() }).from(books).where(cond),
     ]);
     return { items: (await this.enrich(rows)).map((b) => this.toPublic(b)), total, page: opts.page, limit: opts.limit };

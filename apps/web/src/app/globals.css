@@ -319,3 +319,10 @@ main { min-height: 60vh; }
 .star-pick label.on { color: var(--coral); }
 .star-pick input { position: absolute; opacity: 0; width: 1px; height: 1px; }
 .star-pick label:focus-within { outline: 3px solid var(--violet-soft); }
+
+/* پنل: بخش‌های صفحه‌ی اصلی */
+.block-list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 10px; }
+.block-item { display: flex; align-items: center; gap: 14px; padding: 14px; border: 1px solid var(--border); border-radius: var(--radius); background: var(--white); flex-wrap: wrap; }
+.block-item.off { background: var(--surface-2); }
+.block-item.off strong { color: var(--gray); }
+.block-num { width: 32px; height: 32px; border-radius: 50%; background: var(--violet-soft); color: var(--violet-dark); display: inline-flex; align-items: center; justify-content: center; font-weight: 700; flex: none; }

@@ -18,11 +18,14 @@ async function get<T>(path: string, revalidate = 60): Promise<T | null> {
 /** همه‌ی خواندن‌ها در صورت در دسترس نبودن API مقدار null برمی‌گردانند تا صفحه پیام مناسب نشان دهد. */
 export const getPlans = () => get<Plan[]>('/subscription-plans', 300);
 export const getCategories = () => get<Category[]>('/categories', 60);
-export function getBooks(params: { q?: string; category?: string; page?: number; limit?: number } = {}) {
+export function getBooks(params: { q?: string; category?: string; page?: number; limit?: number; sort?: 'new' | 'bestselling'; discounted?: '1' } = {}) {
   const sp = new URLSearchParams();
   for (const [k, v] of Object.entries(params)) if (v !== undefined && v !== '') sp.set(k, String(v));
   return get<Paged<PublicBook>>(`/books?${sp}`, 30);
 }
+export interface HomeBlock { kind: string; title: string }
+/** ترتیب و عنوان بخش‌های صفحه‌ی اصلی (از پنل ادمین) */
+export const getHomeBlocks = () => get<HomeBlock[]>('/home-blocks', 30);
 export async function getBook(slug: string): Promise<PublicBook | null | 'not-found'> {
   try {
     const res = await fetch(`${API}/books/${encodeURIComponent(slug)}`, { next: { revalidate: 30 } });

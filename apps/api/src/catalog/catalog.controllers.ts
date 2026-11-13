@@ -38,7 +38,13 @@ const listSchema = z.object({
   limit: z.coerce.number().int().min(1).max(60).default(24),
 });
 const adminListSchema = listSchema.extend({ status: z.enum(['draft', 'published']).optional() });
-const publicListSchema = listSchema.extend({ category: z.string().trim().max(100).optional() });
+const publicListSchema = listSchema.extend({
+  category: z.string().trim().max(100).optional(),
+  /** bestselling = پرفروش‌های ۳۰ روز اخیر (بدون اهداها) */
+  sort: z.enum(['new', 'bestselling']).default('new'),
+  /** فقط کتاب‌های تخفیف‌دار */
+  discounted: z.enum(['1']).optional(),
+});
 const categorySchema = z.object({
   title: z.string({ required_error: 'عنوان دسته را وارد کنید' }).trim().min(2, 'عنوان دسته دست‌کم ۲ حرف باشد').max(60),
   slug: z.string().trim().regex(/^[\p{L}\p{N}-]+$/u, 'نامک فقط حروف، عدد و خط تیره').max(60).optional(),
