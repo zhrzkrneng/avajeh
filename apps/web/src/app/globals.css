@@ -326,3 +326,17 @@ main { min-height: 60vh; }
 .block-item.off { background: var(--surface-2); }
 .block-item.off strong { color: var(--gray); }
 .block-num { width: 32px; height: 32px; border-radius: 50%; background: var(--violet-soft); color: var(--violet-dark); display: inline-flex; align-items: center; justify-content: center; font-weight: 700; flex: none; }
+
+/* صفحه‌های راهنما، درباره و همکاری */
+.info-grid { display: grid; grid-template-columns: 260px 1fr; gap: 28px; align-items: start; }
+.info-toc { position: sticky; top: 20px; }
+.info-body { max-width: 860px; }
+@media (max-width: 900px) { .info-grid { grid-template-columns: 1fr; } .info-toc { position: static; } }
+.faq { background: var(--white); border: 1px solid var(--border); border-radius: 14px; padding: 14px 18px; }
+.faq summary { cursor: pointer; font-weight: 700; font-size: 16px; min-height: 28px; }
+.faq summary:focus-visible { outline: 3px solid var(--violet-soft); border-radius: 6px; }
+.faq .prose { margin-top: 8px; }
+.partner-hero { background: var(--violet-deep); color: var(--white); border-radius: 22px; padding: 32px; display: flex; flex-direction: column; gap: 10px; }
+.partner-hero p { color: #DDD6FE; margin: 0; }
+.three { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; }
+@media (max-width: 900px) { .three { grid-template-columns: 1fr; } }

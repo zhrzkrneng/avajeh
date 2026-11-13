@@ -153,4 +153,8 @@ describe('کاتالوگ و پنل ادمین', () => {
     await A(http().get('/api/v1/admin/books/not-a-uuid')).expect(400);
     await A(http().get('/api/v1/admin/books/00000000-0000-0000-0000-000000000000')).expect(404);
   });
+  it('تنظیمات عمومی برای صفحه‌ی راهنما', async () => {
+    const r = await request(app.getHttpServer()).get('/api/v1/public-config').expect(200);
+    expect(r.body).toEqual({ maxDownloadDevices: 3, offlineLicenseDays: 30 });
+  });
 });

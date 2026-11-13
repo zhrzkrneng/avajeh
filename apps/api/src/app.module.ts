@@ -5,6 +5,7 @@ import { RATE_LIMITER, RateLimiter } from './common/rate-limiter';
 import { DB, PG_POOL, createDb, createPool } from './db/database';
 import { AuthModule } from './auth/auth.module';
 import { HealthController } from './health/health.controller';
+import { PublicConfigController } from './health/public-config.controller';
 import { PlansController } from './plans/plans.controller';
 import { CatalogModule } from './catalog/catalog.module';
 import { CommerceModule } from './commerce/commerce.module';
@@ -29,6 +30,6 @@ class CoreModule implements OnApplicationShutdown {
 
 @Module({
   imports: [CoreModule, AuthModule, CatalogModule, CommerceModule, MediaModule, AdminModule, ReviewsModule],
-  controllers: [HealthController, PlansController],
+  controllers: [HealthController, PlansController, PublicConfigController],
 })
 export class AppModule {}
