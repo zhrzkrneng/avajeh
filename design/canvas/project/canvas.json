@@ -95,6 +95,13 @@
       "w": 1520,
       "h": 3000,
       "title": "۱۱. صفحه‌های حقوقی و تماس"
+    },
+    "InfoPages.dc.html": {
+      "x": 5120,
+      "y": 6300,
+      "w": 1520,
+      "h": 3400,
+      "title": "۱۲. راهنما، درباره و همکاری"
     }
   },
   "order": [
@@ -108,7 +115,8 @@
     "Mobile.dc.html",
     "MobilePurchase.dc.html",
     "AdminOps.dc.html",
-    "Legal.dc.html"
+    "Legal.dc.html",
+    "InfoPages.dc.html"
   ],
   "notes": {
     "row1": {
@@ -145,7 +153,7 @@
       "y": 6180,
       "text": "خرید داخل اپ",
       "kind": "title1",
-      "maxW": 5040
+      "maxW": 6640
     }
   },
   "designSystems": []
