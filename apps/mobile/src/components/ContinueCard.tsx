@@ -13,7 +13,7 @@ export function ContinueCard({ item, more }: { item: ContinueItem; more: number 
     <Pressable accessibilityRole="button" accessibilityLabel={`ادامه‌ی ${item.title}، ${toPersianDigits(pct)} درصد`} style={s.card}
       onPress={() => router.push({ pathname: '/player', params: { bookId: item.bookId, type: item.type, title: item.title, cover: item.coverUrl ?? '' } })}>
       <Txt style={s.h}>ادامه‌ی شنیدن</Txt>
-      <Txt small style={s.sub} numberOfLines={1}>{item.title} · {item.type === 'video' ? 'ویدیو' : 'صوت'}{item.percent != null ? ` · ${toPersianDigits(pct)}٪` : ''}</Txt>
+      <Txt small style={s.sub} numberOfLines={1}>{item.title} · {item.type === 'video' ? 'ویدیو' : 'صوت'}{item.percent != null ? `، ${toPersianDigits(pct)}٪ شنیده‌شده` : ''}</Txt>
       <View style={s.track} accessibilityElementsHidden><View style={[s.fill, { width: `${Math.max(3, pct)}%` }]} /></View>
       {more > 0 && <Txt small style={s.sub}>و {toPersianDigits(more)} کتاب نیمه‌کاره‌ی دیگر در کتابخانه</Txt>}
     </Pressable>

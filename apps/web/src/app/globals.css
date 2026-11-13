@@ -306,3 +306,16 @@ main { min-height: 60vh; }
 .kv { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 10px; font-size: 14px; }
 .timeline { display: flex; flex-direction: column; gap: 6px; font-size: 13px; color: var(--gray); margin: 0; padding: 0; list-style: none; }
 .input-sm { font-family: inherit; font-size: 15px; min-height: 40px; padding: 0 10px; border-radius: 10px; border: 1.5px solid #C9CACF; width: 130px; }
+
+/* نظرات و امتیاز */
+.stars { color: #C9CACF; letter-spacing: 2px; font-size: 16px; direction: ltr; display: inline-flex; }
+.stars .on { color: var(--coral); }
+.review-list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 14px; }
+.review { border-bottom: 1px solid var(--surface-2); padding-bottom: 12px; display: flex; flex-direction: column; gap: 6px; }
+.review-form { border-top: 1px solid var(--border); padding-top: 16px; display: flex; flex-direction: column; gap: 10px; }
+.star-pick { border: 0; padding: 0; margin: 0; display: flex; gap: 6px; direction: ltr; justify-content: flex-end; }
+.star-pick legend { font-size: 14px; font-weight: 500; margin-bottom: 6px; float: right; width: 100%; text-align: right; direction: rtl; }
+.star-pick label { font-size: 30px; color: #C9CACF; cursor: pointer; min-width: 44px; min-height: 44px; display: inline-flex; align-items: center; justify-content: center; border-radius: 10px; }
+.star-pick label.on { color: var(--coral); }
+.star-pick input { position: absolute; opacity: 0; width: 1px; height: 1px; }
+.star-pick label:focus-within { outline: 3px solid var(--violet-soft); }

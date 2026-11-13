@@ -11,6 +11,7 @@ const NAV: { href: string; label: string; adminOnly?: boolean }[] = [
   { href: '/admin/categories', label: 'دسته‌بندی‌ها' },
   { href: '/admin/orders', label: 'سفارش‌ها و پرداخت‌ها', adminOnly: true },
   { href: '/admin/users', label: 'کاربران', adminOnly: true },
+  { href: '/admin/reviews', label: 'نظرات', adminOnly: true },
   { href: '/admin/plans', label: 'طرح‌های اشتراک و فروشگاه‌ها', adminOnly: true },
   { href: '/admin/coupons', label: 'کدهای تخفیف', adminOnly: true },
 ];

@@ -99,7 +99,7 @@ export default function UserDetail() {
           <section className="card stack-sm">
             <div className="row between">
               <div><h1 className="section-title" style={{ fontSize: 24 }}>{fa(d.user.mobile)}{d.user.name ? ` · ${d.user.name}` : ''}</h1>
-                <span className="muted small">عضو از {dateOnly(d.user.createdAt)} · {fa(d.stats.purchases)} خرید · {formatToman(d.stats.spent)} تومان</span></div>
+                <span className="muted small">عضو از {dateOnly(d.user.createdAt)}، {fa(d.stats.purchases)} خرید، {formatToman(d.stats.spent)} تومان</span></div>
               <label className="sr-only" htmlFor="role">نقش</label>
               <select id="role" className="select" value={d.user.role} disabled={self} title={self ? 'نقش خودتان را نمی‌توانید تغییر دهید' : undefined}
                 onChange={(e) => { const r = e.target.value; if (window.confirm(`نقش به «${ROLE[r]}» تغییر کند؟ کاربر باید دوباره وارد شود.`)) act(() => api(`/admin/users/${id}/role`, { method: 'PATCH', body: JSON.stringify({ role: r }) }), 'نقش تغییر کرد؛ حداکثر تا ۱۵ دقیقه‌ی دیگر کامل اعمال می‌شود'); }}>

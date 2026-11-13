@@ -6,6 +6,7 @@ import { getBook } from '@/lib/server-api';
 import { BookCover } from '@/components/BookCover';
 import { PackagePicker } from '@/components/PackagePicker';
 import { PreviewBox } from '@/components/PreviewBox';
+import { Reviews } from '@/components/Reviews';
 
 type Params = { params: Promise<{ slug: string }> };
 
@@ -55,6 +56,7 @@ export default async function BookPage({ params }: Params) {
         <h2 className="h-sub">درباره‌ی کتاب</h2>
         {book.description ? <p className="prose">{book.description}</p> : <p className="muted">معرفی این کتاب هنوز وارد نشده است.</p>}
       </section>
+      <Reviews bookId={book.id} slug={book.slug} />
     </div>
   );
 }

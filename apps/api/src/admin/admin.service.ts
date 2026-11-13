@@ -4,7 +4,7 @@ import { toLatinDigits } from '@avajeh/shared';
 import { DB, Database } from '../db/database';
 import {
   adminAudit, books, coupons, devices, entitlements, mediaFiles, orderItems, orders, payments, sessions,
-  storePurchases, subscriptionPlans, subscriptions, subscriptionRedemptions, users,
+  reviews, storePurchases, subscriptionPlans, subscriptions, subscriptionRedemptions, users,
 } from '../db/schema';
 import { CheckoutService } from '../commerce/checkout.service';
 import { SubscriptionService } from '../commerce/subscription.service';
@@ -46,7 +46,7 @@ export class AdminService {
   async dashboard() {
     const now = new Date();
     const d30 = sql`now() - interval '30 days'`;
-    const [[today], [month], [activeSubs], [newSubs], [payToday], daily, byChannel, top, redeemed, [pendingOld], [mediaFailed]] = await Promise.all([
+    const [[today], [month], [activeSubs], [newSubs], [payToday], daily, byChannel, top, redeemed, [pendingOld], [mediaFailed], [pendingReviews]] = await Promise.all([
       this.db.select({ total: sql<number>`coalesce(sum(${orders.total}),0)`, count: sql<number>`count(*)` }).from(orders).where(and(SOLD, sql`${orders.paidAt} >= ${TODAY}`)),
       this.db.select({ total: sql<number>`coalesce(sum(${orders.total}),0)`, count: sql<number>`count(*)` }).from(orders).where(and(SOLD, sql`${orders.paidAt} >= ${d30}`)),
       this.db.select({ c: sql<number>`count(distinct ${subscriptions.userId})` }).from(subscriptions).where(and(sql`${subscriptions.startsAt} <= now()`, gt(subscriptions.endsAt, now))),
@@ -64,6 +64,7 @@ export class AdminService {
       this.db.select({ bookId: subscriptionRedemptions.bookId, count: sql<number>`count(*)` }).from(subscriptionRedemptions).where(sql`${subscriptionRedemptions.createdAt} >= ${d30}`).groupBy(subscriptionRedemptions.bookId),
       this.db.select({ c: sql<number>`count(*)` }).from(orders).where(and(eq(orders.status, 'pending'), sql`${orders.createdAt} < now() - interval '30 minutes'`, sql`${orders.createdAt} > now() - interval '1 day'`)),
       this.db.select({ c: sql<number>`count(*)` }).from(mediaFiles).where(eq(mediaFiles.status, 'failed')),
+      this.db.select({ c: sql<number>`count(*)` }).from(reviews).where(eq(reviews.approved, false)),
     ]);
     const red = new Map(redeemed.map((r) => [r.bookId, n(r.count)]));
     const channels = (['web', 'app', 'bazaar', 'myket'] as const).map((c) => {
@@ -78,7 +79,7 @@ export class AdminService {
       daily: daily.rows.map((r) => ({ day: r.day, total: n(r.total) })),
       channels,
       topBooks: top.map((t) => ({ bookId: t.bookId, title: t.title, sold: n(t.count), redeemed: red.get(t.bookId!) ?? 0 })),
-      attention: { pendingOrders: n(pendingOld.c), failedMedia: n(mediaFailed.c), stores: this.store.enabledStores() },
+      attention: { pendingOrders: n(pendingOld.c), failedMedia: n(mediaFailed.c), pendingReviews: n(pendingReviews.c), stores: this.store.enabledStores() },
     };
   }
 

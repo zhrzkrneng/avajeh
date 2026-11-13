@@ -12,7 +12,7 @@ interface Dashboard {
   activeSubscribers: number; newSubscriptions7d: number; paymentsToday: { failed: number; total: number };
   daily: { day: string; total: number }[]; channels: { channel: string; count: number; total: number }[];
   topBooks: { bookId: string; title: string; sold: number; redeemed: number }[];
-  attention: { pendingOrders: number; failedMedia: number; stores: string[] };
+  attention: { pendingOrders: number; failedMedia: number; pendingReviews: number; stores: string[] };
 }
 const weekday = new Intl.DateTimeFormat('fa-IR', { weekday: 'long', timeZone: 'UTC' });
 const million = (v: number) => (v / 1_000_000).toLocaleString('fa-IR', { maximumFractionDigits: 1 });
@@ -34,6 +34,7 @@ export default function AdminDashboard() {
   const max = Math.max(1, ...d.daily.map((x) => x.total));
   const attention = [
     d.attention.pendingOrders > 0 && { tone: 'badge-gray', tag: 'در انتظار', text: `${fa(d.attention.pendingOrders)} سفارش بیش از ۳۰ دقیقه در انتظار پرداخت مانده‌اند`, href: '/admin/orders?status=pending' },
+    d.attention.pendingReviews > 0 && { tone: 'badge-violet', tag: 'نظرات', text: `${fa(d.attention.pendingReviews)} نظر در انتظار تأیید است`, href: '/admin/reviews' },
     d.attention.failedMedia > 0 && { tone: 'badge-coral-soft', tag: 'پردازش', text: `${fa(d.attention.failedMedia)} فایل در پردازش با خطا روبه‌رو شده`, href: '/admin/books' },
     d.attention.stores.length === 0 && { tone: 'badge-teal', tag: 'فروشگاه', text: 'پرداخت بازار و مایکت هنوز فعال نشده (توکن API سرور تنظیم نشده)', href: '/admin/plans' },
   ].filter(Boolean) as { tone: string; tag: string; text: string; href: string }[];
