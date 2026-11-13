@@ -69,7 +69,7 @@ jobs:
           ssh target "mkdir -p '$BASE/releases/$REL'"
           rsync -az --delete \
             --exclude .git --exclude node_modules --exclude '.next' --exclude dist \
-            --exclude apps/mobile --exclude design --exclude e2e \
+            --exclude apps/mobile --exclude design --exclude e2e/tests --exclude e2e/.out \
             --exclude deploy/.env --exclude deploy/certs --exclude deploy/backups \
             ./ "target:$BASE/releases/$REL/"
 

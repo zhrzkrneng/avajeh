@@ -55,3 +55,6 @@ npm test
 
 ## استقرار روی سرور
 راهنمای کامل فارسی: [`docs/deploy/README.md`](docs/deploy/README.md) (Docker، HTTPS، پشتیبان‌گیری، به‌روزرسانی، عیب‌یابی).
+
+## دیدن روی رایانه‌ی خودتان
+سایت، پنل و اپ با یک دستور روی `localhost`: [`docs/local/README.md`](docs/local/README.md)

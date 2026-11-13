@@ -6,6 +6,7 @@ import { PlayerView } from '@/components/PlayerView';
 import { ErrorBox, InfoBox, Loading, Screen } from '@/components/ui';
 import { useAuth } from '@/lib/auth';
 import { playKey, usePlayer } from '@/lib/player-context';
+import { absUrl } from '@/lib/config';
 import { watermarkText } from '@avajeh/shared';
 
 /**
@@ -38,7 +39,7 @@ export default function Player() {
         if (wantOffline) return await goOffline();
         const p = await api<{ mediaId: string; playlistUrl: string; position: number }>(`/me/play/${bookId}`, { method: 'POST', body: JSON.stringify({ type }) });
         if (cancelled) return;
-        start({ key: playKey(bookId, type, false), bookId, type, title: title ?? 'کتاب', cover: cover || null, mediaId: p.mediaId, offline: false }, { uri: p.playlistUrl, contentType: 'hls', metadata: meta }, p.position);
+        start({ key: playKey(bookId, type, false), bookId, type, title: title ?? 'کتاب', cover: cover || null, mediaId: p.mediaId, offline: false }, { uri: absUrl(p.playlistUrl), contentType: 'hls', metadata: meta }, p.position);
       } catch (e) {
         if (e instanceof ApiError && e.status === 0) { try { await goOffline(); return; } catch (x) { if (!cancelled) setErr((x as Error).message); return; } }
         if (!cancelled) setErr((e as Error).message);
