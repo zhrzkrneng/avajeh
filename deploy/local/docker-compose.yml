@@ -53,6 +53,7 @@ services:
   # یک بار: کتاب‌های نمونه و حساب مدیر ۰۹۱۲۰۰۰۰۰۰۰ (اگر از قبل کتابی باشد کاری نمی‌کند)
   seed:
     image: avajeh-local-api
+    pull_policy: never   # همان ایمیج api که همین‌جا ساخته می‌شود؛ از اینترنت دانلود نشود
     environment: *api-env
     working_dir: /app/apps/api
     command: ["node", "seed-demo.mjs"]
