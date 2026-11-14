@@ -126,3 +126,31 @@ docker compose -f deploy/local/docker-compose.yml down -v
 ```bash
 docker compose -f deploy/local/docker-compose.yml up -d --build
 ```
+
+## ۸. اگر خطا دیدید
+**`short read` یا `unexpected EOF` یا `TLS handshake timeout`:** دانلود یک ایمیج وسط کار قطع شده است. ایراد از اینترنت است، نه از کد.
+- همان دستور بخش ۳ را دوباره بزنید. بخش‌هایی که کامل دانلود شده‌اند دوباره دانلود نمی‌شوند.
+- اگر چند بار تکرار شد، ایمیج‌ها را یکی‌یکی بگیرید. هر دستور را جدا بزنید و منتظر بمانید تا تمام شود:
+
+```bash
+docker pull postgres:16-alpine
+```
+
+```bash
+docker pull caddy:2-alpine
+```
+
+```bash
+docker pull node:22-bookworm-slim
+```
+
+بعد دستور بخش ۳ را دوباره بزنید.
+- آینه‌ی رجیستری بخش ۱ هم می‌تواند کمک کند.
+
+**`pull access denied for avajeh-local-api`:** در نسخه‌ی قدیمی این فایل‌ها پیش می‌آمد. کد تازه را بگیرید (بخش ۲).
+
+**`WSL needs updating` در Docker Desktop:** PowerShell را با Run as administrator باز کنید و این را بزنید، بعد رایانه را ری‌استارت کنید:
+
+```bash
+wsl --update --web-download
+```
